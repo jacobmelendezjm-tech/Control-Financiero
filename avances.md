@@ -245,13 +245,18 @@ Asistente animado (robot original) con tutorial guiado de 12 pasos en burbujas, 
 - El rediseño la había dejado en un logo de un segundo. Vuelve la original: seda en movimiento, gráfico de ahorro que sube, monedas de luz, «Ahorra · Planifica · Crece», el logo que se dibuja y la salida en círculo hacia la pantalla de entrada. Sale una vez por sesión y se salta con un toque.
 - En la primera carga el gráfico se quedaba parado: compilar la seda bloqueaba la página casi 1 s. Ahora se compila en segundo plano y entra con un fundido, y el logo sigue el reloj de la animación. Probado con la compilación de producción a 390 y 1440 px.
 
+### Orbi, en índigo
+
+- Mismo dibujo, con el anillo, la luz, los ojos y el propulsor en índigo (`components/finanzas/orbi.tsx`; el SVG de `marca/` y `orbi-svg.mjs` de los vídeos llevan los mismos colores: cambiar los tres a la vez).
+- Regeneradas con el nuevo Orbi: `marca/perfil-orbi`, `public/email/orbi.png` (mismo nombre, no hay que volver a pegar las plantillas) y `public/og-orbe.jpg` (`?v=3`).
+
 ### Imágenes de perfil del correo en índigo
 
 - `marca/perfil-logo` (el logo actual) y `marca/perfil-orbi` (Orbi sobre índigo), en SVG y PNG de 1024 px. Pendiente del usuario: subir la que prefiera como foto de la cuenta de Gmail de soporte.
 
 ### Vídeos en índigo
 
-- Los vídeos de la campaña, rehechos con los colores y la tipografía de la app y con pantallas nuevas (24 capturas que ahora saca `capturas.mjs`). Voz, música y guiones, los mismos. La versión turquesa queda guardada en `video Orbi/_Version_turquesa/`. Falta repetir la presentación vertical (`v1_presentacion_V`), que falló al renderizar, y revisar los demás.
+- Los 12 vídeos de la campaña, rehechos con los colores y la tipografía de la app y con pantallas nuevas (24 capturas que ahora saca `capturas.mjs`). Voz, música y guiones, los mismos. La versión turquesa queda guardada en `video Orbi/_Version_turquesa/`. Los 12 pasan la validación y se han mirado entre 8 y 12 fotogramas de cada uno.
 
 ---
 

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 export type OrbiMood = "idle" | "happy" | "wave" | "think" | "wow"
 
 /**
- * Orbi, el asistente de Orbe: casco blanco brillante, visor oscuro con anillo cian
+ * Orbi, el asistente de Orbe: casco blanco brillante, visor oscuro con anillo índigo
  * luminoso, cuerpo de cápsula y propulsor. Dibujo original en SVG.
  */
 export function Orbi({
@@ -22,24 +22,24 @@ export function Orbi({
   style?: React.CSSProperties
 }) {
   const id = React.useId().replace(/:/g, "")
-  const eye = "#8ff6ff"
+  const eye = "#c9c5ff"
   return (
     <svg viewBox="0 0 120 156" className={cn("overflow-visible", className)} style={style} aria-hidden>
       <defs>
         <linearGradient id={`${id}shell`} x1="0.2" y1="0" x2="0.8" y2="1">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.55" stopColor="#eaf7f7" />
-          <stop offset="1" stopColor="#b9dcde" />
+          <stop offset="0.55" stopColor="#efeefc" />
+          <stop offset="1" stopColor="#b1aaea" />
         </linearGradient>
         <radialGradient id={`${id}visor`} cx="0.38" cy="0.32" r="0.8">
-          <stop offset="0" stopColor="#1f4148" />
-          <stop offset="0.6" stopColor="#0d1a1d" />
-          <stop offset="1" stopColor="#060c0d" />
+          <stop offset="0" stopColor="#2f2868" />
+          <stop offset="0.6" stopColor="#130f2c" />
+          <stop offset="1" stopColor="#090716" />
         </radialGradient>
         <linearGradient id={`${id}flame`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#e5f9f8" />
-          <stop offset="0.35" stopColor="#12b2c1" />
-          <stop offset="1" stopColor="#12b2c1" stopOpacity="0" />
+          <stop offset="0" stopColor="#ecebfd" />
+          <stop offset="0.35" stopColor="#6a5ff2" />
+          <stop offset="1" stopColor="#6a5ff2" stopOpacity="0" />
         </linearGradient>
         <filter id={`${id}glow`} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="2.4" result="b" />
@@ -55,7 +55,7 @@ export function Orbi({
 
       <g className={float ? "orbi-float" : undefined} style={{ transformOrigin: "60px 80px" }}>
         {/* propulsor */}
-        <ellipse cx="60" cy="142" rx="16" ry="6" fill="#12b2c1" opacity="0.55" filter={`url(#${id}soft)`} />
+        <ellipse cx="60" cy="142" rx="16" ry="6" fill="#6a5ff2" opacity="0.55" filter={`url(#${id}soft)`} />
         <path className="orbi-flame" d="M51 128 Q60 156 69 128 Z" fill={`url(#${id}flame)`} />
 
         {/* brazos */}
@@ -64,29 +64,29 @@ export function Orbi({
           style={{ transformOrigin: "37px 88px", transform: mood === "wave" ? undefined : "rotate(18deg)" }}
         >
           <rect x="31" y="86" width="11" height="30" rx="5.5" fill={`url(#${id}shell)`} />
-          <circle cx="36.5" cy="117" r="5" fill="#1f2b2d" />
+          <circle cx="36.5" cy="117" r="5" fill="#221e42" />
         </g>
         <g style={{ transformOrigin: "83px 88px", transform: mood === "wow" ? "rotate(-40deg)" : "rotate(-18deg)" }}>
           <rect x="78" y="86" width="11" height="30" rx="5.5" fill={`url(#${id}shell)`} />
-          <circle cx="83.5" cy="117" r="5" fill="#1f2b2d" />
+          <circle cx="83.5" cy="117" r="5" fill="#221e42" />
         </g>
 
         {/* cuerpo */}
         <path d="M38 86 Q38 78 47 78 H73 Q82 78 82 86 V110 Q82 131 60 133 Q38 131 38 110 Z" fill={`url(#${id}shell)`} />
-        <path d="M76 84 V112 Q76 124 66 128" stroke="#12b2c1" strokeWidth="2.4" fill="none" strokeLinecap="round" opacity="0.85" filter={`url(#${id}glow)`} />
-        <circle className="orbi-pulse" cx="56" cy="98" r="3.6" fill="#12b2c1" filter={`url(#${id}glow)`} />
+        <path d="M76 84 V112 Q76 124 66 128" stroke="#6a5ff2" strokeWidth="2.4" fill="none" strokeLinecap="round" opacity="0.85" filter={`url(#${id}glow)`} />
+        <circle className="orbi-pulse" cx="56" cy="98" r="3.6" fill="#6a5ff2" filter={`url(#${id}glow)`} />
         <path d="M44 88 Q45 82 52 81" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.9" />
 
         {/* cuello */}
-        <rect x="51" y="74" width="18" height="7" rx="3.5" fill="#1f2b2d" />
+        <rect x="51" y="74" width="18" height="7" rx="3.5" fill="#221e42" />
 
         {/* cabeza */}
         <circle cx="60" cy="44" r="38" fill={`url(#${id}shell)`} />
         <path d="M33 30 Q40 14 58 10" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.95" />
-        <circle cx="60" cy="46" r="29" fill="none" stroke="#12b2c1" strokeWidth="9" opacity="0.5" filter={`url(#${id}soft)`} />
+        <circle cx="60" cy="46" r="29" fill="none" stroke="#6a5ff2" strokeWidth="9" opacity="0.5" filter={`url(#${id}soft)`} />
         <circle cx="60" cy="46" r="27.5" fill={`url(#${id}visor)`} />
-        <circle cx="60" cy="46" r="28.5" fill="none" stroke="#12b2c1" strokeWidth="4.5" filter={`url(#${id}glow)`} />
-        <path d="M42 36 Q47 26 58 24" stroke="#e5f9f8" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.35" />
+        <circle cx="60" cy="46" r="28.5" fill="none" stroke="#6a5ff2" strokeWidth="4.5" filter={`url(#${id}glow)`} />
+        <path d="M42 36 Q47 26 58 24" stroke="#ecebfd" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.35" />
 
         {/* cara */}
         <g filter={`url(#${id}glow)`}>

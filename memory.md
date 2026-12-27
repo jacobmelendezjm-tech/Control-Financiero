@@ -16,10 +16,10 @@ Este documento sirve para que una persona o asistente pueda retomar Orbe sin dep
 Orbe es una app de finanzas personales en español (España, euros) para móvil, tablet y escritorio. Nombre en la web: **Orbe · Control financiero**; el dominio de Vercel y el correo de soporte usan **MoneyCare** (`moneycare-five.vercel.app`, `soporte.moneycare.orbe@gmail.com`).
 
 - Usuario de referencia: cobra una nómina de 830–930 € netos que varía con el IRPF y las horas extra, y trabaja por turnos rotativos (una semana de jueves a domingo, la siguiente de viernes a domingo).
-- Identidad visual (desde el 2026-12-27, a partir de una referencia del usuario: app de recordatorios clara y minimalista): fondo perla lavanda quieto (`bg-sky`), tarjetas blancas muy redondeadas (`surface`, `surface-solid`), **un solo acento índigo** (`--primary`, `--hero` `#4A3FDC`), botones píldora, cifra principal enorme con decimales pequeños. Verde = ingresos, índigo = gastos, ámbar = avisos y extras. Ingresos/gastos `#17936A`/`#4F43E0` (claro) y `#2FA67C`/`#8A82F7` (oscuro), validados para daltonismo y contraste con la skill `dataviz`. Todos los colores son tokens en `app/globals.css` (`:root` y `.dark`): cambiar ahí, no clase a clase. La paleta turquesa anterior solo sigue en Orbi.
+- Identidad visual (desde el 2026-12-27, a partir de una referencia del usuario: app de recordatorios clara y minimalista): fondo perla lavanda quieto (`bg-sky`), tarjetas blancas muy redondeadas (`surface`, `surface-solid`), **un solo acento índigo** (`--primary`, `--hero` `#4A3FDC`), botones píldora, cifra principal enorme con decimales pequeños. Verde = ingresos, índigo = gastos, ámbar = avisos y extras. Ingresos/gastos `#17936A`/`#4F43E0` (claro) y `#2FA67C`/`#8A82F7` (oscuro), validados para daltonismo y contraste con la skill `dataviz`. Todos los colores son tokens en `app/globals.css` (`:root` y `.dark`): cambiar ahí, no clase a clase. La paleta turquesa anterior ya no se usa en ningún sitio: Orbi también es índigo.
 - Tipografías: Inter para todo (`font-sans` y `font-heading`) e Instrument Serif (`font-serif`) solo para el nombre del saludo.
 - Marca: logo «anillo con barras» blanco sobre índigo (`components/finanzas/logo.tsx`, `public/icons/`, `app/icon.svg`); `OrbeGlyph` es solo el dibujo, en el color del texto.
-- **Orbi**: mascota original (robot de casco blanco y visor oscuro con anillo cian, inspirado en una imagen de referencia del usuario, sin copiarla). Tiene caras (idle, happy, wave, think, wow), parpadeo y propulsor.
+- **Orbi**: mascota original (robot de casco blanco y visor oscuro con anillo índigo, inspirado en una imagen de referencia del usuario, sin copiarla). Tiene caras (idle, happy, wave, think, wow), parpadeo y propulsor.
 
 ## Repositorio y despliegue
 
@@ -142,7 +142,7 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 
 - Fuente única: `video Orbi/07_Proyectos_Editables/motor/campaign.mjs` → `voices.mjs` (Kokoro, necesita Python con kokoro-onnx) → `capturas.mjs` (pantallas de la app, con `npm run dev`; datos de ejemplo y fecha fija) → `build.mjs` (proyectos HyperFrames) → `render.mjs` → `docs.mjs` + `readme.mjs`.
 - Pesa unos 600 MB: está en `.gitignore` y en los ignorados de ESLint; nunca se sube al repositorio.
-- En índigo y con la app nueva desde el 2026-12-27; la versión turquesa está en `video Orbi/_Version_turquesa/`. Las voces no cambiaron.
+- En índigo y con la app nueva desde el 2026-12-27; la versión turquesa está en `video Orbi/_Version_turquesa/`. Las voces no cambiaron. `Orbe_Google_Play_16x9.mp4` es una copia de la presentación 16:9: `render.mjs` no la actualiza, hay que copiarla a mano.
 
 ## Legal y derechos de autor
 
