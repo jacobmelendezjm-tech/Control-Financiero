@@ -23,6 +23,7 @@ import {
 import { useTheme } from "next-themes"
 
 import { CloudBadge } from "@/components/finanzas/cloud-badge"
+import { Avatar } from "@/components/finanzas/foto-perfil"
 import { OrbeWordmark } from "@/components/finanzas/logo"
 import type { Seccion } from "@/components/finanzas/perfil-view"
 import type { CloudStatus } from "@/hooks/use-cloud"
@@ -91,6 +92,7 @@ export function SideMenu({
   onOpenChange,
   view,
   name,
+  avatar,
   email,
   cloud,
   onGo,
@@ -100,6 +102,7 @@ export function SideMenu({
   onOpenChange: (o: boolean) => void
   view: string
   name: string
+  avatar?: string
   email: string | null
   cloud: CloudStatus | null
   onGo: (v: Go) => void
@@ -139,9 +142,7 @@ export function SideMenu({
             onClick={go("mas")}
             className="mx-3 mb-2 flex items-center gap-3 rounded-[22px] bg-muted/70 p-3 text-left hover:bg-muted"
           >
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-hero font-heading text-lg font-semibold text-hero-foreground">
-              {name ? name.charAt(0).toUpperCase() : <UserRoundIcon className="size-5" />}
-            </span>
+            <Avatar src={avatar} nombre={name} className="size-11 text-lg" />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{name || "Tu cuenta"}</span>
               <span className="block truncate text-xs text-muted-foreground">{email || "Sin cuenta · solo en este dispositivo"}</span>

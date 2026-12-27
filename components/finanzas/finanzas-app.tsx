@@ -37,6 +37,7 @@ import {
   TxDialog,
   type TxSaveResult,
 } from "@/components/finanzas/dialogs"
+import { Avatar } from "@/components/finanzas/foto-perfil"
 import { HomeView, greeting } from "@/components/finanzas/home-view"
 import { HomeSkeleton } from "@/components/finanzas/app-skeleton"
 import { HormigaView } from "@/components/finanzas/hormiga-view"
@@ -949,6 +950,15 @@ export function FinanzasApp() {
     toast.success("Guardado")
   }
 
+  const setFoto = (src: string | null) => {
+    update((d) => {
+      d.hasSettings = true
+      if (src) d.settings.avatar = src
+      else delete d.settings.avatar
+    })
+    toast.success(src ? "Foto de perfil guardada" : "Foto de perfil quitada")
+  }
+
   const findTx = (t: Tx) => (real.months[ym(t.d)] || []).find((x) => x.id === t.id)
   const openTx = (t: Tx) => {
     if (guardDemo()) return
@@ -1000,6 +1010,7 @@ export function FinanzasApp() {
         onOpenChange={setMenu}
         view={view}
         name={real.settings.nombre}
+        avatar={real.settings.avatar}
         email={cloud.user?.email ?? null}
         cloud={cloud.user ? cloud.status : null}
         onGo={(v) => go(v)}
@@ -1011,14 +1022,14 @@ export function FinanzasApp() {
           <div className="flex h-12 items-center justify-between gap-3">
             {view === "inicio" ? (
               <div className="flex min-w-0 items-center gap-3">
-                {real.settings.nombre ? (
+                {real.settings.nombre || real.settings.avatar ? (
                   <button
                     type="button"
                     aria-label="Tu perfil"
                     onClick={() => go("mas")}
-                    className="grid size-11 shrink-0 place-items-center rounded-full bg-hero text-lg font-bold text-hero-foreground"
+                    className="shrink-0 rounded-full"
                   >
-                    {real.settings.nombre.charAt(0).toUpperCase()}
+                    <Avatar src={real.settings.avatar} nombre={real.settings.nombre} className="size-11 text-lg" />
                   </button>
                 ) : (
                   <OrbeMark className="size-11 lg:hidden" />
@@ -1143,6 +1154,7 @@ export function FinanzasApp() {
                   onTour={startTour}
                   onCuestionario={openOnboarding}
                   onNombre={setNombre}
+                  onFoto={setFoto}
                   onMoneda={cambiarMoneda}
                   onSaldo={setSaldo}
                   onJornada={() => open({ kind: "workcfg" })}

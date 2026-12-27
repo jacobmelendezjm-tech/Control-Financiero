@@ -14,7 +14,12 @@ import {
   fillTables,
   fromRows,
   hasCloudData,
+  isMissing,
+  keepMissing,
   keyOf,
+  known,
+  learnCols,
+  markMissing,
   sameRow,
   toRows,
   type Row,
@@ -58,6 +63,8 @@ function readSync(): SyncState | null {
     const st = JSON.parse(raw) as SyncState
     // Puntos de partida guardados por versiones anteriores pueden no tener las tablas nuevas.
     st.base = fillTables(st.base)
+    // …ni las columnas nuevas (sin esto, cada fila parecería cambiada en este dispositivo).
+    for (const t of TABLES) for (const k of Object.keys(st.base[t])) st.base[t][k] = canonical(t, st.base[t][k])
     return st
   } catch {
     return null
@@ -90,7 +97,10 @@ async function fetchRows(sb: SupabaseClient, uid: string, since: string | null) 
     const { data, error } = await q
     if (error) return { error: error as Err, rows, cursor }
     rows[t] = data || []
-    for (const r of rows[t]) cursor = maxIso(cursor, String(r.updated_at))
+    for (const r of rows[t]) {
+      cursor = maxIso(cursor, String(r.updated_at))
+      learnCols(t, r)
+    }
   }
   return { error: null as Err, rows, cursor }
 }
@@ -110,18 +120,14 @@ function liveSet(rows: Record<Table, Record<string, unknown>[]>): RowSet {
   return rs
 }
 
-/*
- * Columnas que la base de datos todavía no tiene (falta ejecutar una migración nueva).
- * En vez de parar la sincronización, se suben las filas sin esa columna y se avisa en la consola.
- */
-const missingCols = new Set<string>()
+/** Sube filas. Si a la base le falta una columna nueva, sube el resto sin ella y avisa en la consola. */
 async function upsertTolerant(sb: SupabaseClient, t: string, rows: Record<string, unknown>[], onConflict: string) {
   for (let tries = 0; tries < 5; tries++) {
-    const body = rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !missingCols.has(`${t}.${k}`))))
+    const body = rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !isMissing(t, k))))
     const { error } = await sb.from(t).upsert(body, { onConflict })
     const col = error?.code === "PGRST204" ? /'([^']+)' column/.exec(error.message || "")?.[1] : undefined
-    if (!col || missingCols.has(`${t}.${col}`)) return error
-    missingCols.add(`${t}.${col}`)
+    if (!col || isMissing(t, col)) return error
+    markMissing(t, col)
     console.warn(`[Orbe nube] Falta la columna ${t}.${col}: ejecuta la última migración de supabase/migrations.`)
   }
   return null
@@ -211,7 +217,7 @@ export function useCloud(store: FinanceStore) {
       for (const t of TABLES) {
         const changed: Row[] = []
         const removed: Row[] = []
-        for (const [k, r] of Object.entries(target[t])) if (!sameRow(r, base[t][k])) changed.push(r)
+        for (const [k, r] of Object.entries(target[t])) if (!sameRow(known(t, r), known(t, base[t][k]))) changed.push(r)
         for (const [k, r] of Object.entries(base[t])) if (!(k in target[t])) removed.push(r)
         if (t === "work_schedule_days" || t === "work_week_plans" || t === "work_day_notes") {
           // Horarios y notas se borran de verdad: quitar lo eliminado y escribir lo nuevo.
@@ -276,9 +282,10 @@ export function useCloud(store: FinanceStore) {
           const k = keyOf(t, r)
           const gone = !!raw.deleted_at || (t === "work_schedules" && raw.activo === false)
           const server = gone ? undefined : r
-          const localChanged = !sameRow(local[t][k], base[t][k])
-          if (!localChanged && !sameRow(local[t][k], server)) {
-            if (server) local[t][k] = server
+          const mine = known(t, local[t][k])
+          const localChanged = !sameRow(mine, known(t, base[t][k]))
+          if (!localChanged && !sameRow(mine, server)) {
+            if (server) local[t][k] = keepMissing(t, server, local[t][k])
             else delete local[t][k]
             touched = true
           }

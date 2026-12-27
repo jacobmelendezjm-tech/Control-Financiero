@@ -35,6 +35,10 @@ export default function Privacidad() {
             aproximado, objetivo e intereses).
           </li>
           <li>
+            <b>Si la pones, tu foto de perfil:</b> se recorta y se reduce en tu dispositivo y se guarda sin los datos ocultos de la
+            original (como la ubicación). Puedes quitarla cuando quieras.
+          </li>
+          <li>
             <b>Si creas una cuenta:</b> tu correo electrónico, que solo se usa para iniciar sesión con un código.
           </li>
           <li>

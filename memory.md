@@ -106,6 +106,7 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 
 - **Pendiente del usuario**:
   - Ejecutar `20261126000000_work_week_plans.sql` (semanas planificadas, «cubro a alguien» y notas del calendario).
+  - Ejecutar `20261227000000_profiles_avatar.sql` (foto de perfil). Mientras tanto la foto se queda en el dispositivo y lo demás se sincroniza igual.
   - Ejecutar `20261128000000_profiles_intereses.sql` (intereses del perfil). Sin ella falla la subida a la nube.
   - Ejecutar `20261127000000_work_turnos.sql` (modo fijo/turnos, regla de extras y turnos tipo). Sin ella falla la subida a la nube.
   - Pegar en Supabase las plantillas de `supabase/templates/` (Magic Link y Confirm signup, con sus asuntos): cambiaron a índigo el 2026-12-27.
@@ -175,9 +176,10 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 
 ## Perfil (cuenta, ajustes y copias)
 
-- Una sola pantalla como la de IRONLOG, a petición del usuario (2026-12-27): tarjeta con portada y cifras, y grupos de filas que abren cada ajuste en una hoja (`Hoja` en `perfil-view.tsx`; desde abajo en móvil, centrada en escritorio). Sustituye a «Tu cuenta» y «Ajustes».
+- Una sola pantalla como la de IRONLOG, a petición del usuario (2026-12-27): tarjeta con portada y cifras, y grupos de filas que abren cada ajuste en una hoja (`hoja.tsx`; desde abajo en móvil, centrada en escritorio). Sustituye a «Tu cuenta» y «Ajustes».
 - La hoja abierta es `seccion` en `finanzas-app.tsx`; `goSection("datos")` va a Perfil con esa hoja abierta. Los diálogos de fijos, categorías y confirmaciones son de `Sheet`: mientras hay uno, la hoja se esconde (`tapada`) y vuelve al cerrarlo (dos diálogos modales a la vez se pelean por el foco).
-- Sin foto de perfil: IRONLOG la guarda en los ajustes; aquí haría falta una columna nueva en `profiles`.
+- Foto de perfil como en IRONLOG (`foto-perfil.tsx`): se encuadra, se reduce a 256 px JPEG y se guarda como data URL en `settings.avatar` (columna `profiles.avatar`, migración `20261227000000_profiles_avatar.sql`). `isAvatar` solo admite `data:image/jpeg;base64,…` de hasta 100.000 caracteres, igual que el `check` de la base.
+- Columnas que la base aún no tiene (`missingCols` en `lib/cloud-rows.ts`): se detectan al bajar filas o al fallar una subida; su valor se queda en el dispositivo, no lo borra lo que baja y se sube solo al existir la columna.
 
 ## Pantalla de entrada
 

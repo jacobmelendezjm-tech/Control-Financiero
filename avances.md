@@ -233,6 +233,13 @@ Asistente animado (robot original) con tutorial guiado de 12 pasos en burbujas, 
 - Como en IRONLOG: tu tarjeta arriba (nombre, cuenta, moneda y tres cifras) y debajo filas agrupadas (Tu cuenta, Tu dinero y tu trabajo, Preferencias, Tus datos, Orbe), cada una con su valor a la vista. Al tocar una se abre su hoja, que sube desde abajo en el móvil.
 - Se juntan «Tu cuenta» y «Ajustes y copias»; los enlaces antiguos a `#ajustes` siguen funcionando. El menú ☰ y la barra lateral quedan más cortos.
 
+### Foto de perfil
+
+- Como en IRONLOG: al tocar tu círculo en Perfil eliges una foto y la encuadras (arrastrar, deslizador, pellizco o teclado). Con foto puesta, un menú permite verla, cambiarla o quitarla. También sale en la cabecera de Inicio y en el menú ☰.
+- Se guarda reducida y sin los datos ocultos de la original, y viaja con la cuenta y con las copias. Privacidad actualizada.
+- Sincronización: si a la base le falta una columna nueva, lo que baja de la nube ya no borra ese dato del dispositivo.
+- Pendiente del usuario: ejecutar `20261227000000_profiles_avatar.sql` en Supabase para que la foto llegue a sus otros dispositivos.
+
 ---
 
 ## Plantilla para nuevas entradas

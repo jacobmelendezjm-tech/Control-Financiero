@@ -4,6 +4,7 @@ import * as React from "react"
 import {
   BellIcon,
   CalendarClockIcon,
+  CameraIcon,
   ChevronRightIcon,
   ClipboardListIcon,
   CloudIcon,
@@ -25,7 +26,6 @@ import {
   TagsIcon,
   Trash2Icon,
   UploadIcon,
-  UserRoundIcon,
   WalletIcon,
   type LucideIcon,
 } from "lucide-react"
@@ -33,24 +33,26 @@ import { useTheme } from "next-themes"
 
 import { AccountCard } from "@/components/finanzas/account-card"
 import { NativeSelect } from "@/components/finanzas/dialogs"
+import { AjustarFoto, FotoPerfil } from "@/components/finanzas/foto-perfil"
+import { Hoja } from "@/components/finanzas/hoja"
 import { CatIcon } from "@/components/finanzas/kit"
 import { MonedaPicker } from "@/components/finanzas/moneda-picker"
 import { RemindersCard } from "@/components/finanzas/reminders-card"
 import { LegalLinks } from "@/components/legal-links"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import type { Cloud } from "@/hooks/use-cloud"
 import type { Reminders } from "@/hooks/use-reminders"
 import { catMap, eur, fmtPlain, MINUS, MONEDAS, sim, type Category, type FinanceData, type Moneda, type Recurring } from "@/lib/finance"
+import { toast } from "@/lib/notify"
 import { useThemeSwitch } from "@/lib/theme-transition"
 import { cn } from "@/lib/utils"
 import { modoOf } from "@/lib/work"
 
 /** Ajustes que se abren en una hoja desde Perfil. */
-export type Seccion = "cuenta" | "perfil" | "moneda" | "saldo" | "fijos" | "categorias" | "recordatorios" | "instalar" | "datos"
+export type Seccion = "cuenta" | "perfil" | "moneda" | "saldo" | "fijos" | "categorias" | "recordatorios" | "instalar" | "datos" | "ver-foto" | "ajustar-foto"
 
 /** Título y explicación de cada hoja (la de la cuenta ya se explica sola: solo para lectores de pantalla). */
 const TITULO: Record<Seccion, { t: string; d: string; oculta?: boolean }> = {
@@ -63,6 +65,8 @@ const TITULO: Record<Seccion, { t: string; d: string; oculta?: boolean }> = {
   recordatorios: { t: "Recordatorios", d: "Notificaciones aunque no tengas la app abierta, para que no se te olvide controlar tus finanzas." },
   instalar: { t: "Instalar la app", d: "Se abre como una app, a pantalla completa y sin conexión." },
   datos: { t: "Tus datos son tuyos", d: "El CSV se abre directamente en Excel. La copia completa guarda también metas, fijos y presupuestos." },
+  "ver-foto": { t: "Foto de perfil", d: "Tu foto de perfil.", oculta: true },
+  "ajustar-foto": { t: "Ajustar la foto", d: "Arrastra para encuadrar y acerca con el deslizador o pellizcando." },
 }
 
 type Pwa = { canInstall: boolean; installed: boolean; ios: boolean; install: () => Promise<boolean> }
@@ -88,6 +92,7 @@ export function PerfilView({
   onTour,
   onCuestionario,
   onNombre,
+  onFoto,
   onMoneda,
   onSaldo,
   onJornada,
@@ -118,6 +123,7 @@ export function PerfilView({
   onTour: () => void
   onCuestionario: () => void
   onNombre: (n: string) => void
+  onFoto: (src: string | null) => void
   onMoneda: (m: Moneda) => void
   onSaldo: (raw: string) => void
   onJornada: () => void
@@ -140,17 +146,44 @@ export function PerfilView({
   const cfg = data.work.cfg
   const movs = Object.values(data.months).reduce((a, m) => a + m.length, 0)
   const cerrar = () => onSeccion(null)
+  // Al cerrar se conserva la última hoja mientras dura la animación de salida.
+  const [ultima, setUltima] = React.useState<Seccion>("cuenta")
+  if (seccion && seccion !== ultima) setUltima(seccion)
+  const titulo = TITULO[seccion ?? ultima]
+  const selector = React.useRef<HTMLInputElement>(null)
+  const [archivo, setArchivo] = React.useState<File | null>(null)
+  const elegirFoto = () => selector.current?.click()
 
   return (
     <div className="view-in mx-auto grid max-w-2xl grid-cols-1 gap-6">
       <Tarjeta
         nombre={s.nombre}
+        foto={s.avatar}
+        onElegirFoto={elegirFoto}
+        onVerFoto={() => onSeccion("ver-foto")}
+        onQuitarFoto={() => onFoto(null)}
         correo={cloud.user?.email ?? null}
         moneda={s.moneda}
         movs={movs}
         meses={Object.keys(data.months).length}
         metas={data.goals.length}
         onEditar={() => onSeccion("perfil")}
+      />
+
+      <input
+        ref={selector}
+        type="file"
+        accept="image/*"
+        hidden
+        aria-label="Elegir una foto de perfil"
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          e.target.value = ""
+          if (!f) return
+          if (!f.type.startsWith("image/")) return toast.error("Elige una imagen.")
+          setArchivo(f)
+          onSeccion("ajustar-foto")
+        }}
       />
 
       {memory ? (
@@ -216,7 +249,7 @@ export function PerfilView({
 
       <LegalLinks className="justify-items-center px-1 text-center [&_nav]:justify-center" />
 
-      <Hoja seccion={tapada ? null : seccion} onClose={cerrar}>
+      <Hoja open={!!seccion && !tapada} onClose={cerrar} titulo={titulo.t} descripcion={titulo.d} oculta={titulo.oculta}>
         {seccion === "cuenta" ? (
           <AccountCard cloud={cloud} />
         ) : seccion === "perfil" ? (
@@ -254,15 +287,36 @@ export function PerfilView({
             onCopiar={onCopyCSV}
             onImport={onImport}
           />
+        ) : seccion === "ajustar-foto" && archivo ? (
+          <AjustarFoto
+            archivo={archivo}
+            onError={cerrar}
+            onGuardar={(src) => {
+              onFoto(src)
+              cerrar()
+            }}
+          />
+        ) : seccion === "ver-foto" && s.avatar ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- imagen local en texto */}
+            <img src={s.avatar} alt="Tu foto de perfil" className="mx-auto aspect-square w-full max-w-72 rounded-[28px] object-cover" />
+            <Button size="lg" onClick={elegirFoto}>
+              <CameraIcon /> Cambiar la foto
+            </Button>
+          </>
         ) : null}
       </Hoja>
     </div>
   )
 }
 
-/** Tarjeta de arriba: portada de color, inicial, nombre, etiquetas y tres cifras. */
+/** Tarjeta de arriba: portada de color, foto, nombre, etiquetas y tres cifras. */
 function Tarjeta({
   nombre,
+  foto,
+  onElegirFoto,
+  onVerFoto,
+  onQuitarFoto,
   correo,
   moneda,
   movs,
@@ -271,6 +325,10 @@ function Tarjeta({
   onEditar,
 }: {
   nombre: string
+  foto?: string
+  onElegirFoto: () => void
+  onVerFoto: () => void
+  onQuitarFoto: () => void
   correo: string | null
   moneda: Moneda
   movs: number
@@ -291,9 +349,7 @@ function Tarjeta({
         <span className="esfera -top-8 right-[6%] size-24 [--c1:var(--glow)] [--c2:var(--hero)]" />
       </div>
       <div className="px-5 pb-5 sm:px-7 sm:pb-7">
-        <span className="relative -mt-12 grid size-24 place-items-center rounded-full bg-hero font-heading text-4xl font-bold text-hero-foreground ring-4 ring-card">
-          {nombre ? nombre.charAt(0).toUpperCase() : <UserRoundIcon className="size-11" />}
-        </span>
+        <FotoPerfil src={foto} nombre={nombre} onElegir={onElegirFoto} onVer={onVerFoto} onQuitar={onQuitarFoto} />
         <h2 id="perfil-nombre" className="mt-3 font-heading text-[28px] leading-tight font-bold tracking-tight break-words">
           {nombre || "Tu perfil"}
         </h2>
@@ -396,27 +452,6 @@ function Interruptor({
         <Switch ref={ref} checked={checked} onCheckedChange={() => onChange(ref.current)} />
       </Label>
     </li>
-  )
-}
-
-/** Hoja de un ajuste: sube desde abajo en el móvil y sale centrada en pantallas grandes. */
-function Hoja({ seccion, onClose, children }: { seccion: Seccion | null; onClose: () => void; children: React.ReactNode }) {
-  // Al cerrar se conserva el título mientras dura la animación de salida.
-  const [ultima, setUltima] = React.useState<Seccion>("cuenta")
-  if (seccion && seccion !== ultima) setUltima(seccion)
-  const { t, d, oculta } = TITULO[seccion ?? ultima]
-  return (
-    <Dialog open={!!seccion} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="flex flex-col gap-0 overflow-hidden p-0 max-sm:top-[calc(var(--vvt,0px)+var(--vvh,100dvh))] max-sm:max-h-[calc(var(--vvh,100dvh)-3rem)] max-sm:max-w-full max-sm:-translate-y-full max-sm:rounded-b-none max-sm:duration-250 max-sm:data-open:slide-in-from-bottom-1/3 sm:max-w-lg">
-        <div className="shrink-0 border-b px-5 py-5">
-          <DialogTitle>{t}</DialogTitle>
-        </div>
-        <div data-lenis-prevent className="grid min-h-0 grid-cols-1 gap-4 overflow-y-auto overscroll-contain px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          <DialogDescription className={oculta ? "sr-only" : undefined}>{d}</DialogDescription>
-          {children}
-        </div>
-      </DialogContent>
-    </Dialog>
   )
 }
 

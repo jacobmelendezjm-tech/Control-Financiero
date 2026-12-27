@@ -47,7 +47,7 @@ export function useFinance() {
     } catch {
       modeRef.current = "memory"
       setMode("memory")
-      toast.error("No se pudo guardar en este navegador. Descarga una copia en Ajustes.")
+      toast.error("No se pudo guardar en este navegador. Descarga una copia en Perfil.")
     }
   }, [])
 

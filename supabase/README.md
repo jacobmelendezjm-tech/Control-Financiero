@@ -19,6 +19,7 @@ Ejecutar en orden en **Supabase → SQL Editor** (todas se pueden repetir sin ro
 | `20261129000000_profiles_moneda.sql` | `profiles.moneda`: `EUR` o `ARS`. Los importes siguen en céntimos; solo cambia cómo se muestran. Si falta la columna, la app sube el resto sin ella y avisa en la consola. |
 | `20261130000000_profiles_moneda_usd.sql` | Amplía `profiles.moneda` para admitir `USD` (dólar estadounidense). |
 | `20261201000000_push_hardening.sql` | Pentest: los recordatorios solo admiten servicios de notificaciones reales, avisos con tamaño y enlaces internos, y nadie puede pisar ni borrar la suscripción de un usuario con cuenta. Ver `SEGURIDAD.md`. |
+| `20261227000000_profiles_avatar.sql` | `profiles.avatar`: foto de perfil (JPEG de 256 px en base64; no admite direcciones ni otros formatos). Sin la columna, la foto se queda en el dispositivo y se sube sola cuando exista. |
 | `private/push_setup.sql` (**no está en git**) | Claves VAPID, secreto del cron y tarea `pg_cron` cada 10 min que llama a `/api/push/cron`. |
 
 ## Recordatorios (notificaciones push)
@@ -37,7 +38,7 @@ Todas tienen `user_id` (→ `auth.users`, borrado en cascada), `created_at` y `u
 
 | Tabla | Clave | Contenido |
 |---|---|---|
-| `profiles` | `user_id` | Correo (`email`, lo mantiene la base de datos y la app no puede cambiarlo), nombre, saldo inicial, umbral de gastos hormiga y respuestas del formulario de bienvenida (cobro, sueldo aproximado, día de cobro, objetivo, ahorro mensual). Se crea sola al registrarse. |
+| `profiles` | `user_id` | Correo (`email`, lo mantiene la base de datos y la app no puede cambiarlo), nombre, saldo inicial, umbral de gastos hormiga y respuestas del formulario de bienvenida (cobro, sueldo aproximado, día de cobro, objetivo, ahorro mensual) y foto de perfil (`avatar`). Se crea sola al registrarse. |
 | `categories` | `user_id, id` | Categorías de gasto (`g`) o ingreso (`i`), grupo necesidad/deseo, orden y presupuesto mensual. |
 | `recurring` | `user_id, id` | Gastos e ingresos fijos mensuales (día del mes, activo). |
 | `transactions` | `user_id, id` | Movimientos: fecha, tipo, importe, categoría, nota, origen (fijo o nómina) y marca manual de gasto hormiga. |

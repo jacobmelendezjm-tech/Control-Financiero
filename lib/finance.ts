@@ -58,7 +58,13 @@ export interface Settings {
   perfil: Perfil
   /** Moneda en la que se apuntan y muestran todos los importes. */
   moneda: Moneda
+  /** Foto de perfil: JPEG de 256 px como data URL (ver `isAvatar`). */
+  avatar?: string
 }
+
+/** Solo fotos hechas por la app: un JPEG en base64 y pequeño, nunca una dirección de internet. */
+export const isAvatar = (x: unknown): x is string =>
+  typeof x === "string" && x.length <= 100000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(x)
 
 /* ---------- moneda ---------- */
 export type Moneda = "EUR" | "ARS" | "USD"
@@ -397,6 +403,7 @@ export function normalizeSettings(s: unknown): Settings {
   out.moneda = isMoneda(out.moneda) ? out.moneda : "EUR"
   out.hormigaMax = Number(out.hormigaMax) || MONEDAS[out.moneda].hormiga
   out.nombre = typeof out.nombre === "string" ? out.nombre.slice(0, 30) : ""
+  if (!isAvatar(out.avatar)) delete out.avatar
   out.perfil = out.perfil && typeof out.perfil === "object" ? out.perfil : {}
   if (out.perfil.intereses !== undefined) {
     const it = cleanIntereses(out.perfil.intereses)

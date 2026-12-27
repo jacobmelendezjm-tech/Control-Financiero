@@ -6,6 +6,7 @@
 import {
   byDate,
   cleanIntereses,
+  isAvatar,
   isMoneda,
   loadAll,
   normalizeTurnos,
@@ -55,7 +56,7 @@ export const SINGLE: Table[] = ["profiles", "work_settings", "work_schedules"]
 export const SOFT: Table[] = ["categories", "recurring", "goals", "goal_contributions", "transactions", "shifts", "payslips"]
 
 const COLS: Record<Table, string[]> = {
-  profiles: ["nombre", "saldo_inicial", "hormiga_max", "cobro", "neto_aprox", "dia_cobro", "objetivo", "ahorro_mes", "onboarding_done", "intereses", "moneda"],
+  profiles: ["nombre", "saldo_inicial", "hormiga_max", "cobro", "neto_aprox", "dia_cobro", "objetivo", "ahorro_mes", "onboarding_done", "intereses", "moneda", "avatar"],
   work_settings: ["horas_dia", "horas_semana", "precio_hora", "precio_extra", "hora_entrada", "hora_salida", "pausa_min", "modo", "extra_regla", "turnos"],
   categories: ["id", "nombre", "tipo", "grupo", "orden", "presupuesto"],
   recurring: ["id", "nombre", "tipo", "importe", "category_id", "dia", "activo"],
@@ -102,6 +103,31 @@ export function canonical(t: Table, raw: Record<string, unknown>): Row {
   return out
 }
 
+/*
+ * Columnas que la base de datos todavía no tiene (falta ejecutar una migración nueva). Se aprenden al
+ * bajar filas o cuando una subida falla. Mientras falten, su valor vive solo en el dispositivo: no se
+ * compara ni se da por subido, y así se sube solo en cuanto la columna existe.
+ */
+const missingCols = new Set<string>()
+export const isMissing = (t: string, c: string) => missingCols.has(`${t}.${c}`)
+export const markMissing = (t: string, c: string) => void missingCols.add(`${t}.${c}`)
+/** Apunta qué columnas trae (y cuáles no) una fila recién bajada con `select *`. */
+export function learnCols(t: Table, raw: Record<string, unknown>) {
+  for (const c of COLS[t])
+    if (c in raw) missingCols.delete(`${t}.${c}`)
+    else missingCols.add(`${t}.${c}`)
+}
+/** La fila con las columnas que faltan en la base puestas a null: lo que de verdad hay en la nube. */
+export function known(t: Table, r: Row | undefined): Row | undefined {
+  if (!r || !COLS[t].some((c) => isMissing(t, c))) return r
+  return Object.fromEntries(Object.entries(r).map(([c, v]) => [c, isMissing(t, c) ? null : v]))
+}
+/** Fila bajada + los valores locales de las columnas que la base aún no tiene. */
+export function keepMissing(t: Table, server: Row, local: Row | undefined): Row {
+  if (!local) return server
+  return Object.fromEntries(Object.entries(server).map(([c, v]) => [c, isMissing(t, c) ? (local[c] ?? null) : v]))
+}
+
 const empty = (): RowSet => Object.fromEntries(TABLES.map((t) => [t, {}])) as unknown as RowSet
 
 function turnosOf(v: Row[string] | undefined): { turnos?: Turno[] } {
@@ -131,6 +157,7 @@ export function toRows(d: FinanceData): RowSet {
     onboarding_done: !!p.done,
     intereses: p.intereses?.length ? p.intereses.join(",") : null,
     moneda: s.moneda || "EUR",
+    avatar: s.avatar || null,
   })
   const w = d.work.cfg
   rs.work_settings.me = canonical("work_settings", {
@@ -292,6 +319,7 @@ export function fromRows(rs: RowSet): FinanceData {
       hormigaMax: Number(pr?.hormiga_max) || 1000,
       nombre: String(pr?.nombre || ""),
       moneda: isMoneda(pr?.moneda) ? pr.moneda : "EUR",
+      ...(isAvatar(pr?.avatar) ? { avatar: pr.avatar } : {}),
       perfil: {
         done: !!pr?.onboarding_done,
         ...(pr?.cobro ? { cobro: pr.cobro as never } : {}),
@@ -385,6 +413,10 @@ export function fillTables(rs: Partial<RowSet> | null | undefined): RowSet {
   return out
 }
 
-/** Copia profunda sencilla de un RowSet. */
-export const cloneRows = (rs: RowSet): RowSet => JSON.parse(JSON.stringify(rs))
+/** Copia de lo que ya está en la nube, para usarla de base (sin las columnas que aún le faltan). */
+export const cloneRows = (rs: RowSet): RowSet => {
+  const out = JSON.parse(JSON.stringify(rs)) as RowSet
+  for (const t of TABLES) for (const k of Object.keys(out[t] || {})) out[t][k] = known(t, out[t][k])!
+  return out
+}
 
