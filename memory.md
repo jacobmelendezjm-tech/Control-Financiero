@@ -106,7 +106,9 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 
 - Migraciones de semanas, turnos, intereses, moneda y foto de perfil: **aplicadas** (columnas comprobadas desde fuera el 2026-12-27). Plantillas de correo en índigo: pegadas, según el usuario.
 - **Pendiente del usuario**:
-  - Probar la sincronización por filas con su cuenta real en dos dispositivos (no se pudo probar desde aquí: el código llega a su correo).
+  - Probar la sincronización por filas y la foto de perfil con su cuenta real en dos dispositivos (no se pudo probar desde aquí: el código llega a su correo).
+  - Subir `marca/perfil-logo.png` como foto de la cuenta de Google de soporte.
+  - Ver los vídeos enteros con sonido antes de publicarlos y, si ya había alguno subido, cambiarlo allí a mano.
 - Valorar dominio propio para el remitente de correo.
 - El aviso de `npm audit` (moderado) viene de dependencias de desarrollo; no se ha forzado `audit fix`.
 
@@ -142,7 +144,7 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 
 - Fuente única: `video Orbi/07_Proyectos_Editables/motor/campaign.mjs` → `voices.mjs` (Kokoro, necesita Python con kokoro-onnx) → `capturas.mjs` (pantallas de la app, con `npm run dev`; datos de ejemplo y fecha fija) → `build.mjs` (proyectos HyperFrames) → `render.mjs` → `docs.mjs` + `readme.mjs`.
 - Pesa unos 600 MB: está en `.gitignore` y en los ignorados de ESLint; nunca se sube al repositorio.
-- En índigo y con la app nueva desde el 2026-12-27; la versión turquesa está en `video Orbi/_Version_turquesa/`. Las voces no cambiaron. `Orbe_Google_Play_16x9.mp4` es una copia de la presentación 16:9: `render.mjs` no la actualiza, hay que copiarla a mano.
+- En índigo y con la app nueva desde el 2026-12-27; la versión turquesa está en `video Orbi/_Version_turquesa/`. Las voces no cambiaron. `Orbe_Google_Play_16x9.mp4` es una copia de la presentación 16:9: `render.mjs` no la actualiza, hay que copiarla a mano. Renderizar todos seguidos en un solo proceso (unos 20 minutos), no en paralelo.
 
 ## Legal y derechos de autor
 

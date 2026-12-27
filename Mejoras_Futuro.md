@@ -29,7 +29,7 @@ Respetar siempre las decisiones del usuario: cuenta opcional y app local primero
 | # | Mejora | Por qué | Prioridad · esfuerzo |
 |---|---|---|---|
 | 1 | Dominio propio y remitente verificado | Correos con foto, sin `brevosend.com`, menos spam | P1 · S · 💶 ~10 €/año |
-| 2 | Recordatorios con notificaciones (fichar, nómina, fijos) | Que la app se use cada día | P1 · M · 🆓 |
+| 2 | ~~Recordatorios con notificaciones (fichar, nómina, fijos)~~ | **Hecho** el 23 de noviembre de 2026 | — |
 | 3 | Subir la nómina en PDF y leerla sola | Lo más tedioso de apuntar | P1 · L · 🆓/💶 |
 | 4 | Tests automáticos y CI | Sincronización y cálculos sin romperse | P1 · M · 🆓 |
 | 5 | Orbi con IA (preguntas en lenguaje natural) | «¿Cuánto llevo en cafés este año?» | P2 · L · 💶 |
@@ -45,8 +45,7 @@ Respetar siempre las decisiones del usuario: cuenta opcional y app local primero
 
 | Mejora | Detalle | Prioridad · esfuerzo |
 |---|---|---|
-| Pegar las plantillas de correo nuevas | `supabase/templates/` (ver su README) | P0 · S |
-| Probar la sincronización real en dos dispositivos | Desde aquí no se puede: el código llega al correo del usuario | P0 · S |
+| Probar la sincronización real y la foto de perfil en dos dispositivos | Desde aquí no se puede: el código llega al correo del usuario | P0 · S |
 | Confirmar regla de extras con horario por turnos | Hoy un día fuera del horario cuenta entero como extra | P1 · S |
 | Código de 6 cifras | Supabase envía 8; se cambia en Authentication → Providers → Email → Email OTP Length | P2 · S |
 | Borrar la tabla antigua `finance_data` | Cuando todos los usuarios hayan migrado a las tablas nuevas | P3 · S |
@@ -66,7 +65,6 @@ Decidido el 23 nov 2026: se deja para más adelante. Orden recomendado:
 
 ## 3. Web y PWA
 
-- Notificaciones push (Web Push con VAPID + Supabase Edge Function): recordar fichar al empezar el turno, apuntar la nómina el día de cobro, fijos pendientes (M · 🆓).
 - Accesos directos del manifiesto para «Fichar hoy» y «Añadir ingreso» (S).
 - Modo sin conexión más completo: precargar todas las secciones (S).
 - Compartir un gasto desde otra app (Web Share Target) (M).
@@ -187,7 +185,6 @@ Modelo **freemium sin anuncios**: todo lo que Orbe hace hoy sigue gratis para si
 
 - Portada pública que explique Orbe antes de entrar en la app (M).
 - Dominio propio (`orbe.app`, `moneycare.es`…) y nombre definitivo (S · 💶).
-- Imagen al compartir (Open Graph) con Orbi (S).
 
 ## 14. Panel de administración
 

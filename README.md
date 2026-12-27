@@ -6,7 +6,7 @@ Producción: https://moneycare-five.vercel.app/
 
 ## Funciones
 
-- **Inicio**: saldo total con conteo animado, botones de ingreso y gasto, accesos rápidos (fichar, nóminas, hormiga, ahorro), gasto de los últimos 7 días comparado con el mes pasado, resumen de horas de la semana, objetivo de ahorro del mes, consejo personalizado y actividad reciente.
+- **Inicio**: saldo total con la semana desplegable, cuatro botones grandes según tus intereses, horas de la semana, gastos hormiga y ahorro del mes, próximos pagos (se apuntan con un ✓) y últimos movimientos.
 - **Movimientos**: ingresos y gastos con categorías, buscador y filtros por tipo, categoría y mes.
 - **Análisis**: ticket del mes, regla 50/30/20, gasto por categoría y comparativa de los últimos 6 meses.
 - **Presupuestos**: límite mensual por categoría con avisos al acercarse o pasarse.
@@ -18,6 +18,8 @@ Producción: https://moneycare-five.vercel.app/
 - **Gastos fijos**: recurrentes mensuales que se apuntan con un toque.
 - **Orbi**: asistente animado (robot original) que hace el tutorial de bienvenida, flota en la app, da consejos según la pantalla y los datos y reacciona a lo que haces.
 - **Formulario de bienvenida**: nombre, forma de cobro, sueldo, día de cobro, jornada, saldo actual, objetivo y ahorro mensual; todo opcional y aplicado al momento.
+- **Perfil**: tu tarjeta con foto (se encuadra al elegirla), cuenta, preferencias, ajustes, copias y ayuda en una sola pantalla.
+- **Recordatorios**: notificaciones para fichar, la nómina y los gastos fijos, y resúmenes diario y semanal.
 - **Cuenta opcional** (Supabase): sin muro de registro. Con cuenta, entrar con código por correo y sincronización por filas entre dispositivos, en tiempo real.
 - **Instalable y sin conexión** (PWA), con apertura animada, modo claro/oscuro con transición circular, smooth scroll, esqueletos de carga y diseño adaptado a móvil, tablet y escritorio (barra lateral).
 - **Copias**: exportar e importar CSV (Excel en español) y copia completa en JSON.
@@ -54,7 +56,6 @@ La lista completa, con prioridad y esfuerzo, está en [`Mejoras_Futuro.md`](Mejo
 - **Dominio propio** para los correos (remitente con foto y sin `brevosend.com`).
 - **Orbi con IA**: preguntas en lenguaje natural sobre tus finanzas.
 - **Subir la nómina en PDF** y leer bruto, IRPF y neto automáticamente.
-- **Recordatorios** (fichar, apuntar la nómina, gastos fijos) con notificaciones.
 - **Tests automáticos y CI** antes de cada despliegue.
 
 ## Documentación interna

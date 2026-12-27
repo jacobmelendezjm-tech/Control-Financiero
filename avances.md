@@ -226,7 +226,7 @@ Asistente animado (robot original) con tutorial guiado de 12 pasos en burbujas, 
 
 - Nueva `public/og-orbe.jpg` con la app actual en dos móviles y Orbi.
 - Los dos correos (código y bienvenida) con el estilo claro de la app: tarjeta blanca, código en lavanda y botón índigo. Logo nuevo en `public/email/logo-indigo.png`; el antiguo se queda para los correos ya enviados.
-- Pendiente del usuario: pegar las dos plantillas en Supabase. Los vídeos siguen en turquesa.
+- Plantillas pegadas en Supabase por el usuario el mismo día.
 
 ### Perfil: cuenta, ajustes y copias en un solo sitio
 
@@ -257,6 +257,11 @@ Asistente animado (robot original) con tutorial guiado de 12 pasos en burbujas, 
 ### Vídeos en índigo
 
 - Los 12 vídeos de la campaña, rehechos con los colores y la tipografía de la app y con pantallas nuevas (24 capturas que ahora saca `capturas.mjs`). Voz, música y guiones, los mismos. La versión turquesa queda guardada en `video Orbi/_Version_turquesa/`. Los 12 pasan la validación y se han mirado entre 8 y 12 fotogramas de cada uno.
+- Repetidos después con Orbi en índigo, uno detrás de otro (con dos tandas a la vez había fallado uno). La copia para Google Play también está actualizada.
+
+### Documentación al día
+
+- README con el Inicio, el Perfil, la foto y los recordatorios actuales, y lo pendiente en `memory.md`.
 
 ---
 
