@@ -14,7 +14,6 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import {
   Dialog,
   DialogContent,
@@ -24,7 +23,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Eyebrow } from "@/components/finanzas/kit"
 import { Spinner } from "@/components/ui/skeleton"
 import type { Cloud, CloudStatus } from "@/hooks/use-cloud"
 import { cn } from "@/lib/utils"
@@ -75,12 +73,10 @@ export function AccountCard({ cloud }: { cloud: Cloud }) {
 
   if (!cloud.authReady)
     return (
-      <Card>
-        <CardContent className="flex items-center gap-2 text-sm text-muted-foreground">
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <LoaderCircleIcon className="size-4 animate-spin" /> Comprobando tu
           cuenta…
-        </CardContent>
-      </Card>
+        </p>
     )
 
   if (cloud.user) {
@@ -94,9 +90,7 @@ export function AccountCard({ cloud }: { cloud: Cloud }) {
             ? CloudIcon
             : CloudOffIcon
     return (
-      <Card>
-        <CardContent className="grid gap-3">
-          <Eyebrow>Tu cuenta</Eyebrow>
+      <div className="grid gap-3">
           <div className="flex items-center gap-3">
             <span
               className={cn(
@@ -170,15 +164,13 @@ export function AccountCard({ cloud }: { cloud: Cloud }) {
           >
             Privacidad y uso de tus datos
           </a>
-        </CardContent>
         <AccountDialogs ask={ask} setAsk={setAsk} cloud={cloud} />
-      </Card>
+      </div>
     )
   }
 
   return (
-    <Card>
-      <CardContent className="grid gap-3">
+    <div className="grid gap-3">
         <div className="flex items-start gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
             <CloudIcon className="size-5" />
@@ -232,15 +224,14 @@ export function AccountCard({ cloud }: { cloud: Cloud }) {
             .
           </span>
         </p>
-      </CardContent>
-    </Card>
+    </div>
   )
 }
 
 /**
  * Lógica para entrar con el correo: se envía un código y se escribe (o se pega).
  * Si la app se recargó mientras se copiaba el código, retoma en «escribe el código».
- * La comparten la tarjeta de «Tu cuenta» y la pantalla de entrada.
+ * La comparten Perfil › «Cuenta y nube» y la pantalla de entrada.
  */
 export function useLoginForm(cloud: Cloud, onDone?: () => void) {
   const [pending] = React.useState(() => readPendingLogin())
@@ -311,7 +302,7 @@ export function useLoginForm(cloud: Cloud, onDone?: () => void) {
   }
 }
 
-/** Formulario compacto de la tarjeta de «Tu cuenta». */
+/** Formulario compacto de Perfil › «Cuenta y nube». */
 export function LoginForm({
   cloud,
   onDone,
@@ -469,7 +460,7 @@ function AccountDialogs({
               <DialogDescription>
                 Se borrarán tu cuenta y todos tus datos de la nube. No se puede
                 deshacer. Los datos de este dispositivo se quedan aquí hasta que
-                los borres en Ajustes.
+                los borres en Perfil.
               </DialogDescription>
             </DialogHeader>
             {err ? (
@@ -555,7 +546,7 @@ export function ConflictDialog({ cloud }: { cloud: Cloud }) {
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Consejo: si dudas, descarga antes una copia completa desde Ajustes.
+          Consejo: si dudas, descarga antes una copia completa desde Perfil.
         </p>
       </DialogContent>
     </Dialog>

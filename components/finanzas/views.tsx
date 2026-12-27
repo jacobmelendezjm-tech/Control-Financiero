@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ArrowDownLeftIcon, ArrowUpRightIcon, CheckIcon, MinusIcon, PiggyBankIcon, PlusIcon, SearchIcon, Trash2Icon, TriangleAlertIcon, WalletIcon } from "lucide-react"
+import { ArrowDownLeftIcon, ArrowUpRightIcon, CheckIcon, MinusIcon, PiggyBankIcon, PlusIcon, SearchIcon, TriangleAlertIcon, WalletIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { NativeSelect } from "@/components/finanzas/dialogs"
 import { CatIcon, Chip, HeroCard, ListRow, Meter, Segmented, Stat } from "@/components/finanzas/kit"
-import { MonedaPicker } from "@/components/finanzas/moneda-picker"
 import {
   addMonths,
   balanceUpTo,
@@ -44,7 +43,6 @@ import {
   type Category,
   type FinanceData,
   type Goal,
-  type Moneda,
   type Recurring,
   type Tx,
   type TxType,
@@ -146,7 +144,7 @@ export function Banners({ demo, memory, onStart }: { demo: boolean; memory: bool
       {demo ? <DemoBanner onStart={onStart} /> : null}
       {memory ? (
         <div className="mb-4 rounded-[22px] bg-gold-soft text-gold-ink px-4 py-3 text-sm">
-          Este navegador no deja guardar datos: si cierras la página se perderán. Descarga una copia en Ajustes antes de
+          Este navegador no deja guardar datos: si cierras la página se perderán. Descarga una copia en Perfil antes de
           salir.
         </div>
       ) : null}
@@ -297,7 +295,7 @@ export function ResumenView({
                   })}
                 </ul>
                 <p className="mt-3 text-xs text-muted-foreground">
-                  Puedes decidir qué categorías son necesidad o deseo en Ajustes.
+                  Puedes decidir qué categorías son necesidad o deseo en Perfil › Categorías.
                 </p>
               </>
             )}
@@ -939,255 +937,3 @@ export function MetasView({
     </>
   )
 }
-
-/* ---------- Ajustes ---------- */
-export function AjustesView({
-  data,
-  memory,
-  onMoneda,
-  onSaldo,
-  onNewRec,
-  onEditRec,
-  onToggleRec,
-  onNewCat,
-  onRenameCat,
-  onGroupCat,
-  onDeleteCat,
-  onExportCSV,
-  onExportJSON,
-  onCopyCSV,
-  onImport,
-  onWipe,
-}: {
-  data: FinanceData
-  memory: boolean
-  onMoneda: (m: Moneda) => void
-  onSaldo: (raw: string) => void
-  onNewRec: () => void
-  onEditRec: (r: Recurring) => void
-  onToggleRec: (id: string, on: boolean) => void
-  onNewCat: () => void
-  onRenameCat: (id: string, name: string) => void
-  onGroupCat: (id: string, g: "nec" | "des") => void
-  onDeleteCat: (c: Category) => void
-  onExportCSV: () => void
-  onExportJSON: () => void
-  onCopyCSV: () => void
-  onImport: (f: File) => void
-  onWipe: () => void
-}) {
-  const s = data.settings,
-    cm = catMap(s.cats)
-  const catRow = (c: Category) => (
-    <li key={c.id} className="flex items-center gap-2 py-1.5">
-      <CatName c={c} onRename={onRenameCat} />
-      {c.t === "g" ? (
-        <NativeSelect
-          aria-label="Tipo de gasto"
-          value={c.g === "nec" ? "nec" : "des"}
-          onChange={(v) => onGroupCat(c.id, v as "nec" | "des")}
-          options={[
-            { value: "nec", label: "Necesidad" },
-            { value: "des", label: "Deseo" },
-          ]}
-          className="h-10 w-32 shrink-0 px-2.5"
-        />
-      ) : null}
-      {c.id === "otros-g" || c.id === "otros-i" ? (
-        <span className="size-10 shrink-0" />
-      ) : (
-        <Button
-          size="icon"
-          variant="ghost"
-          className="text-muted-foreground hover:text-destructive"
-          onClick={() => onDeleteCat(c)}
-          aria-label={`Eliminar ${c.n}`}
-          title="Eliminar"
-        >
-          <Trash2Icon />
-        </Button>
-      )}
-    </li>
-  )
-  return (
-    <>
-      <ViewTitle>Ajustes</ViewTitle>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="grid min-w-0 grid-cols-1 content-start gap-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Moneda</CardTitle>
-              <CardDescription>En la que apuntas y ves todos tus importes. Cambiarla no convierte lo que ya tienes apuntado.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <MonedaPicker value={s.moneda} onChange={onMoneda} />
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Saldo inicial</CardTitle>
-              <CardDescription>
-                Lo que tenías en tu cuenta el día que empezaste a apuntar. Se suma a tu saldo total.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex max-w-60 items-center gap-2">
-              <MoneyInput
-                id="saldo-ini"
-                aria-label="Saldo inicial"
-                value={fmtPlain(s.saldoInicial || 0)}
-                onCommit={onSaldo}
-              />
-              <span>{sim()}</span>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Fijos mensuales</CardTitle>
-              <CardAction>
-                <Button size="sm" variant="outline" onClick={onNewRec}>
-                  Añadir fijo
-                </Button>
-              </CardAction>
-              <CardDescription>
-                Lo que se repite cada mes: nómina, aportación en casa, móvil, cuota del ciclo… En el resumen te recuerdo
-                los que faltan por apuntar.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {s.recs.length ? (
-                <ul>
-                  {s.recs.map((r) => (
-                    <li key={r.id} className="flex flex-wrap items-center gap-2 border-t py-2.5 first:border-t-0">
-                      <Label className="flex min-w-0 flex-[1_1_140px] items-center gap-3 font-normal">
-                        <Switch checked={r.on !== false} onCheckedChange={(v) => onToggleRec(r.id, v)} aria-label={`${r.n}: activo`} />
-                        <span>
-                          <b className="font-medium">{r.n}</b>
-                          <br />
-                          <span className="text-xs text-muted-foreground">
-                            {cm[r.cat]?.n || ""} · día {r.dia}
-                          </span>
-                        </span>
-                      </Label>
-                      <span className="font-heading tabular-nums text-sm font-semibold">
-                        {r.t === "i" ? "+" : MINUS}
-                        {eur(r.c)}
-                      </span>
-                      <Button size="sm" variant="outline" onClick={() => onEditRec(r)}>
-                        Editar
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  Todavía no tienes fijos. También puedes crearlos marcando «Repetir cada mes» al añadir un movimiento.
-                </p>
-              )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Copia de seguridad</CardTitle>
-              <CardDescription>
-                El CSV se abre directamente en Excel (separado por punto y coma). La copia completa guarda también metas,
-                fijos y presupuestos.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-center gap-2">
-              <Button size="sm" variant="outline" onClick={onExportCSV}>
-                Descargar movimientos (CSV)
-              </Button>
-              <Button size="sm" variant="outline" onClick={onExportJSON}>
-                Descargar copia completa
-              </Button>
-              <Label className="relative inline-flex h-8 cursor-pointer items-center overflow-hidden rounded-full border px-3 text-[0.8rem] font-medium hover:bg-muted">
-                Importar archivo
-                <input
-                  type="file"
-                  accept=".csv,.json,text/csv,application/json"
-                  aria-label="Importar archivo CSV o copia completa"
-                  className="absolute inset-0 cursor-pointer opacity-0"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0]
-                    if (file) onImport(file)
-                    e.target.value = ""
-                  }}
-                />
-              </Label>
-              <Button size="sm" variant="link" onClick={onCopyCSV}>
-                Copiar CSV
-              </Button>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Borrar datos</CardTitle>
-              <CardDescription>Elimina todos tus movimientos, metas, fijos y ajustes. No se puede deshacer.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button size="sm" variant="destructive" onClick={onWipe}>
-                Borrar todos mis datos
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-        <div className="grid min-w-0 grid-cols-1 content-start gap-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Categorías</CardTitle>
-              <CardAction>
-                <Button size="sm" variant="outline" onClick={onNewCat}>
-                  Nueva categoría
-                </Button>
-              </CardAction>
-              <CardDescription>
-                Cambia el nombre escribiendo encima. «Necesidad» o «Deseo» decide cómo cuenta en la regla 50/30/20.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <h3 className="mt-1 mb-1 text-[13px] font-medium text-muted-foreground">Gastos</h3>
-              <ul>{s.cats.filter((c) => c.t === "g").map(catRow)}</ul>
-              <h3 className="mt-4 mb-1 text-[13px] font-medium text-muted-foreground">Ingresos</h3>
-              <ul>{s.cats.filter((c) => c.t === "i").map(catRow)}</ul>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Privacidad</CardTitle>
-              <CardDescription>
-                {memory
-                  ? "Ahora mismo no se está guardando nada: si cierras la página, se pierde. Descarga una copia antes de salir."
-                  : "Tus datos se guardan solo en este navegador y no salen de tu dispositivo. Para pasarlos a otro dispositivo, descarga una copia completa e impórtala allí."}
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        </div>
-      </div>
-    </>
-  )
-}
-
-function CatName({ c, onRename }: { c: Category; onRename: (id: string, n: string) => void }) {
-  const [v, setV] = React.useState(c.n)
-  const [prev, setPrev] = React.useState(c.n)
-  if (c.n !== prev) {
-    setPrev(c.n)
-    setV(c.n)
-  }
-  return (
-    <Input
-      aria-label="Nombre de la categoría"
-      maxLength={40}
-      value={v}
-      onChange={(e) => setV(e.target.value)}
-      onBlur={() => {
-        const n = v.trim()
-        if (!n) setV(c.n)
-        else if (n !== c.n) onRename(c.id, n)
-      }}
-      onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-      className="h-10 min-w-0 flex-1"
-    />
-  )
-}
-

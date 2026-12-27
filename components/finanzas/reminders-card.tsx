@@ -3,7 +3,6 @@
 import { BellIcon, BellOffIcon, BellRingIcon, ShareIcon, SquarePlusIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
@@ -29,20 +28,7 @@ function when(at: string) {
 export function RemindersCard({ r }: { r: Reminders }) {
   if (r.support === "checking") return null
   return (
-    <Card>
-      <CardContent className="grid gap-3">
-        <div className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
-            {r.on ? <BellRingIcon className="size-5" /> : <BellIcon className="size-5" />}
-          </span>
-          <div className="min-w-0">
-            <p className="font-heading font-semibold">Recordatorios</p>
-            <p className="text-sm text-muted-foreground">
-              Notificaciones aunque no tengas la app abierta, para que no se te olvide controlar tus finanzas.
-            </p>
-          </div>
-        </div>
-
+    <div className="grid gap-3">
         {r.support === "install-ios" ? (
           <div className="grid gap-1.5 rounded-2xl bg-muted/70 p-3 text-sm">
             <p>En iPhone, las notificaciones solo funcionan con Orbe instalada:</p>
@@ -119,7 +105,6 @@ export function RemindersCard({ r }: { r: Reminders }) {
             {r.error}
           </p>
         ) : null}
-      </CardContent>
-    </Card>
+    </div>
   )
 }

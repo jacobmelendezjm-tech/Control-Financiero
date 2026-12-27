@@ -8,7 +8,6 @@ import {
   ChartPieIcon,
   ChevronRightIcon,
   ClockIcon,
-  CoinsIcon,
   DownloadIcon,
   FileTextIcon,
   HouseIcon,
@@ -16,8 +15,6 @@ import {
   ListIcon,
   MoonIcon,
   PiggyBankIcon,
-  SlidersHorizontalIcon,
-  SparklesIcon,
   SunIcon,
   TargetIcon,
   UserRoundIcon,
@@ -27,6 +24,7 @@ import { useTheme } from "next-themes"
 
 import { CloudBadge } from "@/components/finanzas/cloud-badge"
 import { OrbeWordmark } from "@/components/finanzas/logo"
+import type { Seccion } from "@/components/finanzas/perfil-view"
 import type { CloudStatus } from "@/hooks/use-cloud"
 import { useThemeSwitch } from "@/lib/theme-transition"
 import { LegalLinks } from "@/components/legal-links"
@@ -41,9 +39,7 @@ type Go =
   | "hormiga"
   | "trabajo"
   | "nominas"
-  | "ajustes"
-
-export type MenuSection = "cuenta" | "moneda" | "recordatorios" | "orbi" | "instalar"
+  | "mas"
 
 function Row({
   icon: Icon,
@@ -97,7 +93,6 @@ export function SideMenu({
   name,
   email,
   cloud,
-  canInstall,
   onGo,
   onSection,
 }: {
@@ -107,9 +102,8 @@ export function SideMenu({
   name: string
   email: string | null
   cloud: CloudStatus | null
-  canInstall: boolean
   onGo: (v: Go) => void
-  onSection: (s: MenuSection) => void
+  onSection: (s: Seccion) => void
 }) {
   const { resolvedTheme } = useTheme()
   const switchTheme = useThemeSwitch()
@@ -117,7 +111,7 @@ export function SideMenu({
     onOpenChange(false)
     onGo(v)
   }
-  const section = (s: MenuSection) => () => {
+  const section = (s: Seccion) => () => {
     onOpenChange(false)
     onSection(s)
   }
@@ -142,7 +136,7 @@ export function SideMenu({
           {/* Cuenta */}
           <button
             type="button"
-            onClick={section("cuenta")}
+            onClick={go("mas")}
             className="mx-3 mb-2 flex items-center gap-3 rounded-[22px] bg-muted/70 p-3 text-left hover:bg-muted"
           >
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-hero font-heading text-lg font-semibold text-hero-foreground">
@@ -169,18 +163,15 @@ export function SideMenu({
               <Row icon={FileTextIcon} label="Nóminas" active={view === "nominas"} onClick={go("nominas")} />
             </Group>
             <Group title="App">
-              <Row icon={UserRoundIcon} label="Cuenta y nube" onClick={section("cuenta")} />
-              <Row icon={CoinsIcon} label="Moneda" onClick={section("moneda")} />
+              <Row icon={UserRoundIcon} label="Perfil y ajustes" active={view === "mas"} onClick={go("mas")} />
               <Row icon={BellIcon} label="Recordatorios" onClick={section("recordatorios")} />
-              <Row icon={SparklesIcon} label="Orbi y tutorial" onClick={section("orbi")} />
-              {canInstall ? <Row icon={DownloadIcon} label="Instalar la app" onClick={section("instalar")} /> : null}
+              <Row icon={DownloadIcon} label="Exportar y copias" onClick={section("datos")} />
               <Row
                 icon={resolvedTheme === "dark" ? SunIcon : MoonIcon}
                 label={resolvedTheme === "dark" ? "Modo claro" : "Modo oscuro"}
                 onClick={(e) => switchTheme(e.currentTarget)}
                 right={<span />}
               />
-              <Row icon={SlidersHorizontalIcon} label="Ajustes y copias" active={view === "ajustes"} onClick={go("ajustes")} />
             </Group>
           </nav>
 

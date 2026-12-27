@@ -603,7 +603,7 @@ export function Onboarding({
                     <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-gold-ink" />
                     <span>
                       Tus datos se quedarán <b>solo en este dispositivo</b>. Si borras los datos del navegador o cambias de móvil, se
-                      perderán. Cuando quieras, en el menú <b>☰ › Cuenta y nube</b> pones tu correo y se sube todo lo que hayas apuntado.
+                      perderán. Cuando quieras, en el menú <b>☰ › Perfil y ajustes</b> pones tu correo y se sube todo lo que hayas apuntado.
                     </span>
                   </div>
                 ) : null}
@@ -709,9 +709,9 @@ export function Onboarding({
                   <Summary on={!!objetivo}>Tus consejos irán enfocados a tu objetivo</Summary>
                   <Summary on={!!ahorro.trim()}>Verás tu progreso de ahorro del mes en Inicio</Summary>
                   <Summary on={verified}>Tus datos se guardan también en la nube, en todos tus dispositivos</Summary>
-                  <Summary on={askAccount && !verified}>Tus datos se guardan en este dispositivo (puedes subirlos a la nube desde «Más»)</Summary>
+                  <Summary on={askAccount && !verified}>Tus datos se guardan en este dispositivo (puedes subirlos a la nube desde tu perfil)</Summary>
                 </ul>
-                <p className="text-xs text-muted-foreground">Puedes cambiar todo esto cuando quieras desde «Más».</p>
+                <p className="text-xs text-muted-foreground">Puedes cambiar todo esto cuando quieras desde tu perfil.</p>
               </>
             ) : null}
 

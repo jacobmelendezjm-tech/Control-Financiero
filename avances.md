@@ -221,7 +221,17 @@ Asistente animado (robot original) con tutorial guiado de 12 pasos en burbujas, 
 ### Pantalla de entrada como la de IRONLOG
 
 - Mismo diseño en relieve, adaptado a Orbe: logo en su baldosa, «Iniciar sesión o crear cuenta» y «Continuar sin cuenta» y, dentro, correo y código sin contraseñas, con pegar, reenviar y cambiar de correo a un toque. En escritorio, panel con Orbi. Cabe sin desplazarse en móviles pequeños y en horizontal.
-- Pendiente: la imagen de compartir, los correos y los vídeos siguen con la marca turquesa.
+
+### Imagen de compartir y correos en índigo
+
+- Nueva `public/og-orbe.jpg` con la app actual en dos móviles y Orbi.
+- Los dos correos (código y bienvenida) con el estilo claro de la app: tarjeta blanca, código en lavanda y botón índigo. Logo nuevo en `public/email/logo-indigo.png`; el antiguo se queda para los correos ya enviados.
+- Pendiente del usuario: pegar las dos plantillas en Supabase. Los vídeos siguen en turquesa.
+
+### Perfil: cuenta, ajustes y copias en un solo sitio
+
+- Como en IRONLOG: tu tarjeta arriba (nombre, cuenta, moneda y tres cifras) y debajo filas agrupadas (Tu cuenta, Tu dinero y tu trabajo, Preferencias, Tus datos, Orbe), cada una con su valor a la vista. Al tocar una se abre su hoja, que sube desde abajo en el móvil.
+- Se juntan «Tu cuenta» y «Ajustes y copias»; los enlaces antiguos a `#ajustes` siguen funcionando. El menú ☰ y la barra lateral quedan más cortos.
 
 ---
 

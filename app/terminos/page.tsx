@@ -35,7 +35,7 @@ export default function Terminos() {
           </li>
           <li>
             Sin cuenta, si borras los datos del navegador o pierdes el móvil, pierdes tus datos. Descarga una copia de vez en
-            cuando desde Ajustes.
+            cuando desde Perfil.
           </li>
         </ul>
       </Section>

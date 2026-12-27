@@ -1,6 +1,6 @@
 # Correos de Orbe (Supabase Auth)
 
-Plantillas con la marca de Orbe para los correos de inicio de sesión. Hechas para clientes de correo (Gmail, Outlook, Apple Mail): tablas, estilos en línea, texto de vista previa oculto, imágenes alojadas en la web (`public/email/`).
+Plantillas con la marca de Orbe para los correos de inicio de sesión. Hechas para clientes de correo (Gmail, Outlook, Apple Mail): tablas, estilos en línea, texto de vista previa oculto, imágenes alojadas en la web (`public/email/`: `logo-indigo.png` y `orbi.png`; `logo.png` es el logo antiguo y se conserva para los correos ya enviados).
 
 | Archivo | Pestaña en Supabase | Asunto | Cuándo se envía |
 |---|---|---|---|

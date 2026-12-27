@@ -103,13 +103,13 @@ export default function Privacidad() {
       <Section title="Tus derechos">
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <b>Acceso y portabilidad:</b> en Más › Ajustes y copias › «Descargar copia completa».
+            <b>Acceso y portabilidad:</b> en Perfil › Exportar y copias › «Copia completa».
           </li>
           <li>
             <b>Rectificación:</b> edita cualquier dato desde la propia app.
           </li>
           <li>
-            <b>Supresión:</b> en Más › Tu cuenta › «Borrar mi cuenta».
+            <b>Supresión:</b> en Perfil › Cuenta y nube › «Borrar mi cuenta».
           </li>
           <li>
             <b>Oposición, limitación y retirada del consentimiento:</b> escribe a <a href={`mailto:${CONTACTO}`}>{CONTACTO}</a>.

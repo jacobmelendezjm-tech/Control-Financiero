@@ -16,7 +16,7 @@ Este documento sirve para que una persona o asistente pueda retomar Orbe sin dep
 Orbe es una app de finanzas personales en español (España, euros) para móvil, tablet y escritorio. Nombre en la web: **Orbe · Control financiero**; el dominio de Vercel y el correo de soporte usan **MoneyCare** (`moneycare-five.vercel.app`, `soporte.moneycare.orbe@gmail.com`).
 
 - Usuario de referencia: cobra una nómina de 830–930 € netos que varía con el IRPF y las horas extra, y trabaja por turnos rotativos (una semana de jueves a domingo, la siguiente de viernes a domingo).
-- Identidad visual (desde el 2026-12-27, a partir de una referencia del usuario: app de recordatorios clara y minimalista): fondo perla lavanda quieto (`bg-sky`), tarjetas blancas muy redondeadas (`surface`, `surface-solid`), **un solo acento índigo** (`--primary`, `--hero` `#4A3FDC`), botones píldora, cifra principal enorme con decimales pequeños. Verde = ingresos, índigo = gastos, ámbar = avisos y extras. Ingresos/gastos `#17936A`/`#4F43E0` (claro) y `#2FA67C`/`#8A82F7` (oscuro), validados para daltonismo y contraste con la skill `dataviz`. Todos los colores son tokens en `app/globals.css` (`:root` y `.dark`): cambiar ahí, no clase a clase. La paleta turquesa anterior solo sigue en Orbi, la imagen de compartir, los correos y los vídeos.
+- Identidad visual (desde el 2026-12-27, a partir de una referencia del usuario: app de recordatorios clara y minimalista): fondo perla lavanda quieto (`bg-sky`), tarjetas blancas muy redondeadas (`surface`, `surface-solid`), **un solo acento índigo** (`--primary`, `--hero` `#4A3FDC`), botones píldora, cifra principal enorme con decimales pequeños. Verde = ingresos, índigo = gastos, ámbar = avisos y extras. Ingresos/gastos `#17936A`/`#4F43E0` (claro) y `#2FA67C`/`#8A82F7` (oscuro), validados para daltonismo y contraste con la skill `dataviz`. Todos los colores son tokens en `app/globals.css` (`:root` y `.dark`): cambiar ahí, no clase a clase. La paleta turquesa anterior solo sigue en Orbi, los vídeos y las imágenes de perfil del correo (`marca/`).
 - Tipografías: Inter para todo (`font-sans` y `font-heading`) e Instrument Serif (`font-serif`) solo para el nombre del saludo.
 - Marca: logo «anillo con barras» blanco sobre índigo (`components/finanzas/logo.tsx`, `public/icons/`, `app/icon.svg`); `OrbeGlyph` es solo el dibujo, en el color del texto.
 - **Orbi**: mascota original (robot de casco blanco y visor oscuro con anillo cian, inspirado en una imagen de referencia del usuario, sin copiarla). Tiene caras (idle, happy, wave, think, wow), parpadeo y propulsor.
@@ -57,7 +57,7 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 
 ### Rutas (`app/`)
 
-- `page.tsx` → `FinanzasApp` (toda la app es una página; las secciones van por `#hash` para que el botón atrás funcione): `#inicio`, `#resumen` (Análisis), `#movimientos`, `#presupuesto`, `#metas`, `#hormiga`, `#trabajo`, `#nominas`, `#mas`, `#ajustes`. `#nuevo-gasto` abre el formulario (acceso directo del manifiesto).
+- `page.tsx` → `FinanzasApp` (toda la app es una página; las secciones van por `#hash` para que el botón atrás funcione): `#inicio`, `#resumen` (Análisis), `#movimientos`, `#presupuesto`, `#metas`, `#hormiga`, `#trabajo`, `#nominas`, `#mas` (Perfil; `#ajustes` redirige aquí). `#nuevo-gasto` abre el formulario (acceso directo del manifiesto).
 - `privacidad/page.tsx` (privacidad y cookies, RGPD), `aviso-legal/page.tsx`, `terminos/page.tsx`: usan `components/legal-page.tsx`; titular, contacto y fecha en `lib/legal.ts`. `components/legal-links.tsx` (enlaces + copyright) va en el menú lateral, en Más y al pie de las páginas legales.
 - `layout.tsx` (fuentes, metadatos, `ThemeProvider`, `SmoothScroll`, `Toaster`), `loading.tsx` (esqueleto), `manifest.ts`, `icon.svg`, `apple-icon.png`, `globals.css`.
 
@@ -75,7 +75,7 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 ### Componentes (`components/finanzas/`)
 
 - `finanzas-app.tsx`: armazón (cabecera, barra lateral en escritorio ≥1024 px, barra inferior en móvil/tablet, menú «+», diálogos) y todas las acciones sobre los datos.
-- Pantallas: `home-view.tsx`, `views.tsx` (Análisis, Movimientos, Presupuestos, Metas, Ajustes; heredadas de la primera versión), `hormiga-view.tsx`, `work-view.tsx` (Jornadas y Nóminas), `more-view.tsx`.
+- Pantallas: `home-view.tsx`, `views.tsx` (Análisis, Movimientos, Presupuestos, Metas; heredadas de la primera versión), `hormiga-view.tsx`, `work-view.tsx` (Jornadas y Nóminas), `perfil-view.tsx` (Perfil).
 - Formularios: `dialogs.tsx` (movimiento, meta, aportación, fijo, categoría, confirmación), `work-dialogs.tsx` (jornada, nómina, jornada habitual), `schedule-dialog.tsx` (horario por turnos), `onboarding.tsx` (bienvenida).
 - Orbi: `orbi.tsx` (dibujo), `orbi-guide.tsx` (`OrbiBuddy`, en la cabecera en móvil y flotando en la esquina en escritorio, y `OrbiTour`), `splash.tsx` (apertura), `logo.tsx`.
 - Otros: `account-card.tsx` (cuenta, conflicto), `app-skeleton.tsx`, `kit.tsx` (piezas comunes: `HeroCard`, `Money`, `ListRow`, `Segmented`, `Chip`, `Stat`, `MiniBars`, `Meter`, iconos de categoría, `useCountUp`), `theme-toggle.tsx`.
@@ -108,7 +108,7 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
   - Ejecutar `20261126000000_work_week_plans.sql` (semanas planificadas, «cubro a alguien» y notas del calendario).
   - Ejecutar `20261128000000_profiles_intereses.sql` (intereses del perfil). Sin ella falla la subida a la nube.
   - Ejecutar `20261127000000_work_turnos.sql` (modo fijo/turnos, regla de extras y turnos tipo). Sin ella falla la subida a la nube.
-  - Pegar en Supabase las plantillas nuevas de `supabase/templates/` (Magic Link y Confirm signup, con sus asuntos).
+  - Pegar en Supabase las plantillas de `supabase/templates/` (Magic Link y Confirm signup, con sus asuntos): cambiaron a índigo el 2026-12-27.
   - Probar la sincronización por filas con su cuenta real en dos dispositivos (no se pudo probar desde aquí: el código llega a su correo).
 - Valorar dominio propio para el remitente de correo.
 - El aviso de `npm audit` (moderado) viene de dependencias de desarrollo; no se ha forzado `audit fix`.
@@ -159,7 +159,7 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 
 ## Compartir
 
-- Enlace para compartir: `/descargar` (instalar la PWA, pasos por dispositivo, botón Compartir). Imagen de vista previa `public/og-orbe.jpg` declarada a mano (`OG_IMAGE` en `lib/legal.ts`): si una página define su propio `openGraph`, debe incluir `images: [OG_IMAGE]` o se pierde la miniatura. El HTML de origen de la imagen se rehízo con capturas de `video Orbi/04_Imagenes_y_Recursos`.
+- Enlace para compartir: `/descargar` (instalar la PWA, pasos por dispositivo, botón Compartir). Imagen de vista previa `public/og-orbe.jpg` declarada a mano (`OG_IMAGE` en `lib/legal.ts`; al cambiarla, subir el `?v=` para que las redes no enseñen la anterior): si una página define su propio `openGraph`, debe incluir `images: [OG_IMAGE]` o se pierde la miniatura. Es una captura de un HTML con dos pantallas de la app (datos de `buildDemo`) y Orbi.
 
 ## Moneda (EUR / ARS / USD)
 
@@ -172,6 +172,12 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 - Informe del pentest en `SEGURIDAD.md`. Cabeceras (CSP, X-Frame-Options, Permissions-Policy) en `next.config.ts`: si se añade un servicio externo (analítica, pagos, fuentes de Google…), hay que añadirlo a la CSP o se bloqueará.
 - Recordatorios: solo endpoints de FCM, Mozilla, Microsoft y Apple (SQL `orbe_push_endpoint_ok` y `PUSH_HOST` en el cron); enlaces de avisos siempre internos.
 - Antes de dar por buena una migración con funciones, probarla en PGlite (había un banco de pruebas en el scratchpad de la sesión del 23/11/2026).
+
+## Perfil (cuenta, ajustes y copias)
+
+- Una sola pantalla como la de IRONLOG, a petición del usuario (2026-12-27): tarjeta con portada y cifras, y grupos de filas que abren cada ajuste en una hoja (`Hoja` en `perfil-view.tsx`; desde abajo en móvil, centrada en escritorio). Sustituye a «Tu cuenta» y «Ajustes».
+- La hoja abierta es `seccion` en `finanzas-app.tsx`; `goSection("datos")` va a Perfil con esa hoja abierta. Los diálogos de fijos, categorías y confirmaciones son de `Sheet`: mientras hay uno, la hoja se esconde (`tapada`) y vuelve al cerrarlo (dos diálogos modales a la vez se pelean por el foco).
+- Sin foto de perfil: IRONLOG la guarda en los ajustes; aquí haría falta una columna nueva en `profiles`.
 
 ## Pantalla de entrada
 

@@ -17,10 +17,9 @@ import {
   MoonIcon,
   PiggyBankIcon,
   PlusIcon,
-  SlidersHorizontalIcon,
-  SparklesIcon,
   SunIcon,
   TargetIcon,
+  UserRoundIcon,
 } from "lucide-react"
 import { useTheme } from "next-themes"
 import { toast } from "@/lib/notify"
@@ -42,8 +41,8 @@ import { HomeView, greeting } from "@/components/finanzas/home-view"
 import { HomeSkeleton } from "@/components/finanzas/app-skeleton"
 import { HormigaView } from "@/components/finanzas/hormiga-view"
 import { OrbeMark, OrbeWordmark } from "@/components/finanzas/logo"
-import { MoreView } from "@/components/finanzas/more-view"
-import { SideMenu, type MenuSection } from "@/components/finanzas/side-menu"
+import { PerfilView, type Seccion } from "@/components/finanzas/perfil-view"
+import { SideMenu } from "@/components/finanzas/side-menu"
 import { CloudBadge } from "@/components/finanzas/cloud-badge"
 import { Onboarding, type OnboardAnswers } from "@/components/finanzas/onboarding"
 import { OrbiBuddy, OrbiTour } from "@/components/finanzas/orbi-guide"
@@ -55,7 +54,6 @@ import { ScheduleDialog, WeekPlanDialog } from "@/components/finanzas/schedule-d
 import { DayDialog, type DayResult } from "@/components/finanzas/day-dialog"
 import { WorkView } from "@/components/finanzas/work-view"
 import {
-  AjustesView,
   Banners,
   MetasView,
   MovView,
@@ -122,7 +120,6 @@ const VIEWS = [
   "trabajo",
   "nominas",
   "mas",
-  "ajustes",
 ] as const
 type View = (typeof VIEWS)[number]
 const MONTH_VIEWS: View[] = ["resumen", "movimientos", "presupuesto", "hormiga", "trabajo"]
@@ -135,8 +132,7 @@ const TITLES: Record<View, string> = {
   hormiga: "Gastos hormiga",
   trabajo: "Trabajo",
   nominas: "Trabajo",
-  mas: "Tu cuenta",
-  ajustes: "Ajustes",
+  mas: "Perfil",
 }
 type Tab = "inicio" | "resumen" | "trabajo" | "movimientos" | "otro"
 const tabOf = (v: View): Tab =>
@@ -218,6 +214,8 @@ export function FinanzasApp() {
   const [filters, setFilters] = React.useState<Filters>({ q: "", t: "all", cat: "all", all: false })
   const [sheet, setSheet] = React.useState<Sheet>(null)
   const [sheetKey, setSheetKey] = React.useState(0)
+  /** Ajuste abierto en Perfil. */
+  const [seccion, setSeccion] = React.useState<Seccion | null>(null)
   const [last, setLast] = React.useState<{ type: TxType; cat: Partial<Record<TxType, string>> }>({ type: "g", cat: {} })
   const [tour, setTour] = React.useState(false)
   const [menu, setMenu] = React.useState(false)
@@ -247,6 +245,7 @@ export function FinanzasApp() {
         localStorage.removeItem("orbe.cuenta")
       } catch {}
       setLocalChoice(false)
+      setSeccion(null)
       setOnboard(false)
       setTour(false)
     }
@@ -324,7 +323,7 @@ export function FinanzasApp() {
     setOnboard(false)
     if (obAccount) return
     if (!profileComplete(real.settings.perfil)) savePref("later")
-    setTimeout(() => orbiSay("¡Sin problema! Cuando quieras personalizamos Orbe desde la tarjeta de Inicio o desde «Más».", "happy"), 450)
+    setTimeout(() => orbiSay("¡Sin problema! Cuando quieras personalizamos Orbe desde la tarjeta de Inicio o desde tu perfil.", "happy"), 450)
   }
   const onboardFinish = (a: OnboardAnswers, withTour: boolean) => {
     const works = a.cobro === "fija" || a.cobro === "horas"
@@ -387,11 +386,10 @@ export function FinanzasApp() {
     if (withTour) startTour()
     else setTimeout(() => orbiSay(a.nombre ? `¡Todo listo, ${a.nombre}! Tócame cuando quieras un consejo.` : "¡Todo listo! Tócame cuando quieras un consejo.", "wave"), 450)
   }
-  /** Ir a una sección de «Tu cuenta». */
-  const goSection = (s: MenuSection) => {
-    if (s === "instalar" && pwa.canInstall) return void pwa.install()
+  /** Ir a Perfil con un ajuste ya abierto. */
+  const goSection = (x: Seccion) => {
     go("mas")
-    setTimeout(() => document.getElementById(`sec-${s}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 250)
+    setSeccion(x)
   }
   const startTour = () => {
     setView("inicio")
@@ -407,8 +405,8 @@ export function FinanzasApp() {
   const close = () => setSheet(null)
   // Sin smooth scroll de fondo mientras hay un diálogo abierto.
   React.useEffect(() => {
-    setScrollLocked(!!sheet || tour || onboard || gate)
-  }, [sheet, tour, onboard, gate])
+    setScrollLocked(!!sheet || !!seccion || tour || onboard || gate)
+  }, [sheet, seccion, tour, onboard, gate])
 
   /* Navegación con #hash para que el botón atrás del móvil funcione. */
   React.useEffect(() => {
@@ -421,7 +419,13 @@ export function FinanzasApp() {
         setSheet({ kind: "tx", tx: null, type: "g" })
         return
       }
-      if (VIEWS.includes(h as View)) setView(h as View)
+      // Atrás del móvil: también cierra el ajuste abierto.
+      if (h !== "mas") setSeccion(null)
+      // «Ajustes» vive ahora dentro de Perfil: los enlaces antiguos siguen funcionando.
+      if (h === "ajustes") {
+        history.replaceState(null, "", "#mas")
+        setView("mas")
+      } else if (VIEWS.includes(h as View)) setView(h as View)
       else if (!h) setView("inicio")
     }
     read()
@@ -429,6 +433,7 @@ export function FinanzasApp() {
     return () => window.removeEventListener("hashchange", read)
   }, [])
   const go = (v: View) => {
+    setSeccion(null)
     setView(v)
     scrollToY(0, true)
     if (location.hash !== "#" + v) location.hash = v
@@ -997,7 +1002,6 @@ export function FinanzasApp() {
         name={real.settings.nombre}
         email={cloud.user?.email ?? null}
         cloud={cloud.user ? cloud.status : null}
-        canInstall={!pwa.installed}
         onGo={(v) => go(v)}
         onSection={goSection}
       />
@@ -1010,8 +1014,8 @@ export function FinanzasApp() {
                 {real.settings.nombre ? (
                   <button
                     type="button"
-                    aria-label="Tu cuenta"
-                    onClick={() => goSection("cuenta")}
+                    aria-label="Tu perfil"
+                    onClick={() => go("mas")}
                     className="grid size-11 shrink-0 place-items-center rounded-full bg-hero text-lg font-bold text-hero-foreground"
                   >
                     {real.settings.nombre.charAt(0).toUpperCase()}
@@ -1123,27 +1127,25 @@ export function FinanzasApp() {
                   onNewPayslip={() => openPayslip(null)}
                   onEditPayslip={openPayslip}
                 />
-              ) : view === "mas" ? (
-                <MoreView
-                  nombre={real.settings.nombre}
-                  moneda={real.settings.moneda}
-                  onMoneda={cambiarMoneda}
+              ) : (
+                <PerfilView
+                  data={real}
+                  memory={memory}
+                  seccion={seccion}
+                  onSeccion={setSeccion}
+                  tapada={!!sheet || !!cloud.conflict || onboard || gate || tour}
+                  perfilHecho={profileComplete(real.settings.perfil)}
+                  cloud={cloud}
+                  reminders={reminders}
                   pwa={pwa}
-                  onGo={(v) => go(v)}
-                  onNombre={setNombre}
                   buddyOn={buddyOn}
                   onBuddy={toggleBuddy}
                   onTour={startTour}
-                  onProfile={openOnboarding}
-                  cloud={cloud}
-                  reminders={reminders}
-                />
-              ) : (
-                <AjustesView
-                  data={real}
-                  memory={memory}
+                  onCuestionario={openOnboarding}
+                  onNombre={setNombre}
                   onMoneda={cambiarMoneda}
                   onSaldo={setSaldo}
+                  onJornada={() => open({ kind: "workcfg" })}
                   onNewRec={() => open({ kind: "rec", rec: null })}
                   onEditRec={(r) => open({ kind: "rec", rec: r })}
                   onToggleRec={toggleRec}
@@ -1363,8 +1365,7 @@ function SideNav({ view, onGo, onAdd }: { view: View; onGo: (v: View) => void; o
       </Button>
       <nav className="grid gap-1">{SIDE.map((x) => link(x.v, x.label, x.Icon, x.tour))}</nav>
       <div className="mt-auto grid gap-1 border-t pt-4">
-        {link("mas", "Tu cuenta", SparklesIcon, "nav-mas")}
-        {link("ajustes", "Ajustes y copias", SlidersHorizontalIcon)}
+        {link("mas", "Perfil y ajustes", UserRoundIcon, "nav-mas")}
         <button
           type="button"
           onClick={(e) => switchTheme(e.currentTarget)}

@@ -3,7 +3,7 @@
 import { MONEDAS, type Moneda } from "@/lib/finance"
 import { cn } from "@/lib/utils"
 
-/** Lista para elegir la moneda (Euro, Peso argentino, Dólar). Se usa en «Tu cuenta» y en Ajustes. */
+/** Lista para elegir la moneda (Euro, Peso argentino, Dólar). Se usa en Perfil. */
 export function MonedaPicker({ value, onChange }: { value: Moneda; onChange: (m: Moneda) => void }) {
   return (
     <div role="radiogroup" aria-label="Moneda" className="grid gap-2">
