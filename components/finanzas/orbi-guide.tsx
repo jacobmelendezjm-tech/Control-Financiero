@@ -115,7 +115,7 @@ export function OrbiBuddy({
       sessionStorage.setItem("orbe.greet", "1")
     } catch {}
     if (greeted) return
-    const t = setTimeout(() => say(greetingLine(nombre)), 1900)
+    const t = setTimeout(() => say(greetingLine(nombre)), 3300)
     return () => clearTimeout(t)
     // Solo al montar.
     // eslint-disable-next-line react-hooks/exhaustive-deps

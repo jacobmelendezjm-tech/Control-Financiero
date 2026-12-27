@@ -298,7 +298,7 @@ export function FinanzasApp() {
         setObKey((k) => k + 1)
         setOnboard(true)
       } else setTour(true)
-    }, gateSeen.current ? 500 : 1500)
+    }, gateSeen.current ? 500 : 2900)
     return () => clearTimeout(t)
     // Solo una vez, cuando ya están cargados los datos (y tras la pantalla de entrada).
     // eslint-disable-next-line react-hooks/exhaustive-deps

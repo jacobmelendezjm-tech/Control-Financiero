@@ -16,7 +16,7 @@ Este documento sirve para que una persona o asistente pueda retomar Orbe sin dep
 Orbe es una app de finanzas personales en español (España, euros) para móvil, tablet y escritorio. Nombre en la web: **Orbe · Control financiero**; el dominio de Vercel y el correo de soporte usan **MoneyCare** (`moneycare-five.vercel.app`, `soporte.moneycare.orbe@gmail.com`).
 
 - Usuario de referencia: cobra una nómina de 830–930 € netos que varía con el IRPF y las horas extra, y trabaja por turnos rotativos (una semana de jueves a domingo, la siguiente de viernes a domingo).
-- Identidad visual (desde el 2026-12-27, a partir de una referencia del usuario: app de recordatorios clara y minimalista): fondo perla lavanda quieto (`bg-sky`), tarjetas blancas muy redondeadas (`surface`, `surface-solid`), **un solo acento índigo** (`--primary`, `--hero` `#4A3FDC`), botones píldora, cifra principal enorme con decimales pequeños. Verde = ingresos, índigo = gastos, ámbar = avisos y extras. Ingresos/gastos `#17936A`/`#4F43E0` (claro) y `#2FA67C`/`#8A82F7` (oscuro), validados para daltonismo y contraste con la skill `dataviz`. Todos los colores son tokens en `app/globals.css` (`:root` y `.dark`): cambiar ahí, no clase a clase. La paleta turquesa anterior solo sigue en Orbi, los vídeos y las imágenes de perfil del correo (`marca/`).
+- Identidad visual (desde el 2026-12-27, a partir de una referencia del usuario: app de recordatorios clara y minimalista): fondo perla lavanda quieto (`bg-sky`), tarjetas blancas muy redondeadas (`surface`, `surface-solid`), **un solo acento índigo** (`--primary`, `--hero` `#4A3FDC`), botones píldora, cifra principal enorme con decimales pequeños. Verde = ingresos, índigo = gastos, ámbar = avisos y extras. Ingresos/gastos `#17936A`/`#4F43E0` (claro) y `#2FA67C`/`#8A82F7` (oscuro), validados para daltonismo y contraste con la skill `dataviz`. Todos los colores son tokens en `app/globals.css` (`:root` y `.dark`): cambiar ahí, no clase a clase. La paleta turquesa anterior solo sigue en Orbi.
 - Tipografías: Inter para todo (`font-sans` y `font-heading`) e Instrument Serif (`font-serif`) solo para el nombre del saludo.
 - Marca: logo «anillo con barras» blanco sobre índigo (`components/finanzas/logo.tsx`, `public/icons/`, `app/icon.svg`); `OrbeGlyph` es solo el dibujo, en el color del texto.
 - **Orbi**: mascota original (robot de casco blanco y visor oscuro con anillo cian, inspirado en una imagen de referencia del usuario, sin copiarla). Tiene caras (idle, happy, wave, think, wow), parpadeo y propulsor.
@@ -104,12 +104,8 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 
 ## Estado actual / siguiente paso
 
+- Migraciones de semanas, turnos, intereses, moneda y foto de perfil: **aplicadas** (columnas comprobadas desde fuera el 2026-12-27). Plantillas de correo en índigo: pegadas, según el usuario.
 - **Pendiente del usuario**:
-  - Ejecutar `20261126000000_work_week_plans.sql` (semanas planificadas, «cubro a alguien» y notas del calendario).
-  - Ejecutar `20261227000000_profiles_avatar.sql` (foto de perfil). Mientras tanto la foto se queda en el dispositivo y lo demás se sincroniza igual.
-  - Ejecutar `20261128000000_profiles_intereses.sql` (intereses del perfil). Sin ella falla la subida a la nube.
-  - Ejecutar `20261127000000_work_turnos.sql` (modo fijo/turnos, regla de extras y turnos tipo). Sin ella falla la subida a la nube.
-  - Pegar en Supabase las plantillas de `supabase/templates/` (Magic Link y Confirm signup, con sus asuntos): cambiaron a índigo el 2026-12-27.
   - Probar la sincronización por filas con su cuenta real en dos dispositivos (no se pudo probar desde aquí: el código llega a su correo).
 - Valorar dominio propio para el remitente de correo.
 - El aviso de `npm audit` (moderado) viene de dependencias de desarrollo; no se ha forzado `audit fix`.
@@ -144,8 +140,9 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 
 ## Campaña de vídeo (video Orbi/)
 
-- Fuente única: `video Orbi/07_Proyectos_Editables/motor/campaign.mjs` → `voices.mjs` (Kokoro, necesita Python con kokoro-onnx) → `build.mjs` (proyectos HyperFrames) → `render.mjs` → `docs.mjs` + `readme.mjs`.
+- Fuente única: `video Orbi/07_Proyectos_Editables/motor/campaign.mjs` → `voices.mjs` (Kokoro, necesita Python con kokoro-onnx) → `capturas.mjs` (pantallas de la app, con `npm run dev`; datos de ejemplo y fecha fija) → `build.mjs` (proyectos HyperFrames) → `render.mjs` → `docs.mjs` + `readme.mjs`.
 - Pesa unos 600 MB: está en `.gitignore` y en los ignorados de ESLint; nunca se sube al repositorio.
+- En índigo y con la app nueva desde el 2026-12-27; la versión turquesa está en `video Orbi/_Version_turquesa/`. Las voces no cambiaron.
 
 ## Legal y derechos de autor
 
@@ -156,7 +153,8 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 
 - `components/smooth-scroll.tsx`: en escritorio (`hover: hover` y `pointer: fine`) **no hay Lenis**: scroll suave nativo de Chrome, que va en su propio hilo (Lenis daba tirones al usuario, con portátil de doble gráfica: Radeon 780M integrada + RTX 5060; Chrome usa la integrada). En táctil, Lenis con `lerp: 0.12`, `allowNestedScroll` y `autoRaf`. No volver a `duration`.
 - `lib/scroll.ts`: sin Lenis, `setScrollLocked` pone `html.scroll-locked` (overflow: clip) y `scrollToY` usa `behavior: "instant"` / `"smooth"`.
-- Fondo: degradado fijo (`bg-sky`), sin shaders. `components/silk-shader.tsx` ya no lo usa la app, pero **no se borra**: lo necesita el motor de vídeo (`video Orbi/07_Proyectos_Editables/motor/`).
+- Fondo: degradado fijo (`bg-sky`), sin shaders. `components/silk-shader.tsx` solo se usa en la apertura (`splash.tsx`) y lo lee el motor de vídeo (`video Orbi/07_Proyectos_Editables/motor/`).
+- Apertura (`splash.tsx`): la original de 3,6 s, en índigo (tokens `--intro-*`). El usuario la echó de menos cuando el rediseño la acortó: **no simplificarla sin preguntar**. Los temporizadores de `finanzas-app.tsx` (2900 ms) y del saludo de Orbi (3300 ms) dependen de su duración. El logo se sincroniza con el reloj de las animaciones CSS y la seda se compila sin bloquear: mantenerlo, o en frío se queda parada.
 
 ## Compartir
 

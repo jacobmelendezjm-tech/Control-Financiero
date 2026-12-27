@@ -238,7 +238,20 @@ Asistente animado (robot original) con tutorial guiado de 12 pasos en burbujas, 
 - Como en IRONLOG: al tocar tu círculo en Perfil eliges una foto y la encuadras (arrastrar, deslizador, pellizco o teclado). Con foto puesta, un menú permite verla, cambiarla o quitarla. También sale en la cabecera de Inicio y en el menú ☰.
 - Se guarda reducida y sin los datos ocultos de la original, y viaja con la cuenta y con las copias. Privacidad actualizada.
 - Sincronización: si a la base le falta una columna nueva, lo que baja de la nube ya no borra ese dato del dispositivo.
-- Pendiente del usuario: ejecutar `20261227000000_profiles_avatar.sql` en Supabase para que la foto llegue a sus otros dispositivos.
+- Pendiente del usuario: ejecutar `20261227000000_profiles_avatar.sql` en Supabase para que la foto llegue a sus otros dispositivos. **Hecho** el mismo día.
+
+### Vuelve la apertura, en índigo
+
+- El rediseño la había dejado en un logo de un segundo. Vuelve la original: seda en movimiento, gráfico de ahorro que sube, monedas de luz, «Ahorra · Planifica · Crece», el logo que se dibuja y la salida en círculo hacia la pantalla de entrada. Sale una vez por sesión y se salta con un toque.
+- En la primera carga el gráfico se quedaba parado: compilar la seda bloqueaba la página casi 1 s. Ahora se compila en segundo plano y entra con un fundido, y el logo sigue el reloj de la animación. Probado con la compilación de producción a 390 y 1440 px.
+
+### Imágenes de perfil del correo en índigo
+
+- `marca/perfil-logo` (el logo actual) y `marca/perfil-orbi` (Orbi sobre índigo), en SVG y PNG de 1024 px. Pendiente del usuario: subir la que prefiera como foto de la cuenta de Gmail de soporte.
+
+### Vídeos en índigo
+
+- Los vídeos de la campaña, rehechos con los colores y la tipografía de la app y con pantallas nuevas (24 capturas que ahora saca `capturas.mjs`). Voz, música y guiones, los mismos. La versión turquesa queda guardada en `video Orbi/_Version_turquesa/`. Falta repetir la presentación vertical (`v1_presentacion_V`), que falló al renderizar, y revisar los demás.
 
 ---
 

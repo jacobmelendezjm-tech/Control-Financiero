@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 /*
  * «Silk» (flow shader) — hecho con el Shader Builder de 21st.dev.
  * WebGL1 puro, sin librerías: un triángulo a pantalla completa y este fragment shader.
- * Colores (bajo → alto), paleta de la app: #0F1A1C, #23717B, #12B2C1, #E5F9F8.
+ * Colores (bajo → alto), el índigo de la app: #110F28, #3329A8, #6A5FF2, #9990FF.
  * Se pausa con la pestaña oculta o fuera de pantalla; con «reducir movimiento»
  * se pinta un solo fotograma.
  */
@@ -263,24 +263,23 @@ void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`
 
 /** Colores de la receta (bajo → alto). */
 const COLORS: [number, number, number][] = [
-  [0.059, 0.102, 0.11], // #0F1A1C
-  [0.137, 0.443, 0.482], // #23717B
-  [0.071, 0.698, 0.757], // #12B2C1
-  [0.898, 0.976, 0.973], // #E5F9F8
+  [0.067, 0.059, 0.157], // #110F28
+  [0.2, 0.161, 0.659], // #3329A8
+  [0.416, 0.373, 0.949], // #6A5FF2
+  [0.6, 0.565, 1], // #9990FF
 ]
 
+/** Manda compilar sin preguntar aún cómo ha ido: consultarlo bloquea la página hasta que acaba. */
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
   const sh = gl.createShader(type)
   if (!sh) return null
   gl.shaderSource(sh, src)
   gl.compileShader(sh)
-  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-    console.warn("[Silk]", gl.getShaderInfoLog(sh))
-    gl.deleteShader(sh)
-    return null
-  }
   return sh
 }
+
+/** COMPLETION_STATUS_KHR: dice si la compilación en segundo plano ha terminado, sin esperar. */
+const COMPLETION_STATUS = 0x91b1
 
 /** Fondo animado «Silk». Se coloca con position absolute/fixed detrás del contenido. */
 /**
@@ -302,92 +301,117 @@ export function SilkShader({ className, speed = 0.73, lite = false }: { classNam
     gl.attachShader(prog, vs)
     gl.attachShader(prog, fs)
     gl.linkProgram(prog)
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return
-    gl.useProgram(prog)
 
-    // Triángulo que cubre toda la pantalla.
-    const buf = gl.createBuffer()
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf)
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-    const loc = gl.getAttribLocation(prog, "a_pos")
-    gl.enableVertexAttribArray(loc)
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+    // La primera vez, compilar tarda (casi 1 s en frío): se espera en segundo plano y la seda entra con un fundido.
+    const parallel = gl.getExtension("KHR_parallel_shader_compile")
+    let wait: ReturnType<typeof setTimeout> | undefined
+    let release = () => {}
+    const check = () => {
+      if (parallel && !gl.isContextLost() && !gl.getProgramParameter(prog, COMPLETION_STATUS)) {
+        wait = setTimeout(check, 30)
+        return
+      }
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        console.warn("[Silk]", gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(prog))
+        return
+      }
+      release = run()
+    }
 
-    const U = (n: string) => gl.getUniformLocation(prog, n)
-    const colors = new Float32Array(24)
-    COLORS.forEach((c, i) => colors.set(c, i * 3))
-    gl.uniform3fv(U("u_colors"), colors)
-    gl.uniform4f(U("u_shape"), 1.16, 0.34, 0.5, 0.0)
-    gl.uniform4f(U("u_surface"), 2.4, 1.16, 0.0, 1.0)
-    gl.uniform4f(U("u_finish"), 0.0, 0.0, 0.0, 0.09)
-    gl.uniform4f(U("u_transform"), 1453.0, 0.0, 0.0, 0.0)
-    gl.uniform4f(U("u_space"), 0.0, 0.0, 0.0, 0.0)
-    gl.uniform4f(U("u_cursor"), 0.0, 2.0, 0.65, 0.46) // cursor desactivado
-    const uScene = U("u_scene")
+    const run = () => {
+      gl.useProgram(prog)
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    let raf = 0
-    let visible = true
-    const t0 = performance.now()
+      // Triángulo que cubre toda la pantalla.
+      const buf = gl.createBuffer()
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+      const loc = gl.getAttribLocation(prog, "a_pos")
+      gl.enableVertexAttribArray(loc)
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
 
-    const resize = () => {
-      // En modo ligero, a media resolución: bajo el velo se ve igual y cuesta de 4 a 16 veces menos.
-      const dpr = lite ? 0.5 : Math.min(window.devicePixelRatio || 1, 2)
-      const w = Math.max(1, Math.round(canvas.clientWidth * dpr))
-      const h = Math.max(1, Math.round(canvas.clientHeight * dpr))
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w
-        canvas.height = h
-        gl.viewport(0, 0, w, h)
+      const U = (n: string) => gl.getUniformLocation(prog, n)
+      const colors = new Float32Array(24)
+      COLORS.forEach((c, i) => colors.set(c, i * 3))
+      gl.uniform3fv(U("u_colors"), colors)
+      gl.uniform4f(U("u_shape"), 1.16, 0.34, 0.5, 0.0)
+      gl.uniform4f(U("u_surface"), 2.4, 1.16, 0.0, 1.0)
+      gl.uniform4f(U("u_finish"), 0.0, 0.0, 0.0, 0.09)
+      gl.uniform4f(U("u_transform"), 1453.0, 0.0, 0.0, 0.0)
+      gl.uniform4f(U("u_space"), 0.0, 0.0, 0.0, 0.0)
+      gl.uniform4f(U("u_cursor"), 0.0, 2.0, 0.65, 0.46) // cursor desactivado
+      const uScene = U("u_scene")
+
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      let raf = 0
+      let visible = true
+      const t0 = performance.now()
+
+      const resize = () => {
+        // En modo ligero, a media resolución: bajo el velo se ve igual y cuesta de 4 a 16 veces menos.
+        const dpr = lite ? 0.5 : Math.min(window.devicePixelRatio || 1, 2)
+        const w = Math.max(1, Math.round(canvas.clientWidth * dpr))
+        const h = Math.max(1, Math.round(canvas.clientHeight * dpr))
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w
+          canvas.height = h
+          gl.viewport(0, 0, w, h)
+        }
+      }
+      const draw = (now: number) => {
+        canvas.style.opacity = "1"
+        resize()
+        gl.uniform4f(uScene, canvas.width, canvas.height, ((now - t0) / 1000) * speed, 4.0)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      }
+      // Se mueve muy despacio: con ~30 fps basta y deja la GPU libre para el scroll.
+      let last = 0
+      const loop = (now: number) => {
+        if (!lite || now - last >= 32) {
+          last = now
+          draw(now)
+        }
+        raf = requestAnimationFrame(loop)
+      }
+      const start = () => {
+        if (reduce) return draw(performance.now() + 20000)
+        if (!raf && visible && document.visibilityState === "visible") raf = requestAnimationFrame(loop)
+      }
+      const stop = () => {
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
+      const onVis = () => (document.visibilityState === "visible" ? start() : stop())
+      document.addEventListener("visibilitychange", onVis)
+      // Pausa también si el lienzo sale de pantalla.
+      const io = new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting
+        if (visible) start()
+        else stop()
+      })
+      io.observe(canvas)
+      const ro = new ResizeObserver(() => reduce && draw(performance.now() + 20000))
+      ro.observe(canvas)
+      start()
+
+      return () => {
+        stop()
+        io.disconnect()
+        ro.disconnect()
+        document.removeEventListener("visibilitychange", onVis)
+        gl.deleteBuffer(buf)
       }
     }
-    const draw = (now: number) => {
-      resize()
-      gl.uniform4f(uScene, canvas.width, canvas.height, ((now - t0) / 1000) * speed, 4.0)
-      gl.drawArrays(gl.TRIANGLES, 0, 3)
-    }
-    // Se mueve muy despacio: con ~30 fps basta y deja la GPU libre para el scroll.
-    let last = 0
-    const loop = (now: number) => {
-      if (!lite || now - last >= 32) {
-        last = now
-        draw(now)
-      }
-      raf = requestAnimationFrame(loop)
-    }
-    const start = () => {
-      if (reduce) return draw(performance.now() + 20000)
-      if (!raf && visible && document.visibilityState === "visible") raf = requestAnimationFrame(loop)
-    }
-    const stop = () => {
-      cancelAnimationFrame(raf)
-      raf = 0
-    }
-    const onVis = () => (document.visibilityState === "visible" ? start() : stop())
-    document.addEventListener("visibilitychange", onVis)
-    // Pausa también si el lienzo sale de pantalla.
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting
-      if (visible) start()
-      else stop()
-    })
-    io.observe(canvas)
-    const ro = new ResizeObserver(() => reduce && draw(performance.now() + 20000))
-    ro.observe(canvas)
-    start()
 
+    check()
     return () => {
-      stop()
-      io.disconnect()
-      ro.disconnect()
-      document.removeEventListener("visibilitychange", onVis)
+      clearTimeout(wait)
+      release()
       // Liberar lo nuestro sin perder el contexto (React puede volver a montar el mismo lienzo).
       gl.deleteProgram(prog)
       gl.deleteShader(vs)
       gl.deleteShader(fs)
-      gl.deleteBuffer(buf)
     }
   }, [speed, lite])
 
-  return <canvas ref={ref} aria-hidden className={cn("pointer-events-none block h-full w-full", className)} />
+  return <canvas ref={ref} aria-hidden className={cn("pointer-events-none block h-full w-full opacity-0 transition-opacity duration-500 motion-reduce:transition-none", className)} />
 }
