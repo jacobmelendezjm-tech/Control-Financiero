@@ -16,9 +16,9 @@ Este documento sirve para que una persona o asistente pueda retomar Orbe sin dep
 Orbe es una app de finanzas personales en español (España, euros) para móvil, tablet y escritorio. Nombre en la web: **Orbe · Control financiero**; el dominio de Vercel y el correo de soporte usan **MoneyCare** (`moneycare-five.vercel.app`, `soporte.moneycare.orbe@gmail.com`).
 
 - Usuario de referencia: cobra una nómina de 830–930 € netos que varía con el IRPF y las horas extra, y trabaja por turnos rotativos (una semana de jueves a domingo, la siguiente de viernes a domingo).
-- Identidad visual (paleta del usuario): `#E5F9F8`, `#1F2B2D`, `#23717B`, `#0D8A9E`, `#12B2C1`, con un dorado de acento `#F2B84B` inspirado en la referencia «Finora Finance» (tarjeta de saldo grande, barras por día, actividad reciente, navegación inferior con botón central). Ingresos `#0B8FA3` y gastos `#B87A12` (claro) / `#139FAE` y `#BD8420` (oscuro), validados para daltonismo y contraste con el validador de la skill `dataviz`. Todos los colores son tokens en `app/globals.css` (`:root` y `.dark`): cambiar ahí, no clase a clase.
-- Tipografías: Sora (`font-heading`, títulos e importes), Inter (texto), Instrument Serif cursiva (consejos), Geist Mono (`font-mono`, el «ticket del mes»).
-- Marca: logo «anillo luminoso con barras» (`components/finanzas/logo.tsx`, `public/icons/`, `app/icon.svg`); motivo de órbita animada en las tarjetas principales (`OrbitDeco`).
+- Identidad visual (desde el 2026-12-27, a partir de una referencia del usuario: app de recordatorios clara y minimalista): fondo perla lavanda quieto (`bg-sky`), tarjetas blancas muy redondeadas (`surface`, `surface-solid`), **un solo acento índigo** (`--primary`, `--hero` `#4A3FDC`), botones píldora, cifra principal enorme con decimales pequeños. Verde = ingresos, índigo = gastos, ámbar = avisos y extras. Ingresos/gastos `#17936A`/`#4F43E0` (claro) y `#2FA67C`/`#8A82F7` (oscuro), validados para daltonismo y contraste con la skill `dataviz`. Todos los colores son tokens en `app/globals.css` (`:root` y `.dark`): cambiar ahí, no clase a clase. La paleta turquesa anterior solo sigue en Orbi, la imagen de compartir, los correos y los vídeos.
+- Tipografías: Inter para todo (`font-sans` y `font-heading`) e Instrument Serif (`font-serif`) solo para el nombre del saludo.
+- Marca: logo «anillo con barras» blanco sobre índigo (`components/finanzas/logo.tsx`, `public/icons/`, `app/icon.svg`); `OrbeGlyph` es solo el dibujo, en el color del texto.
 - **Orbi**: mascota original (robot de casco blanco y visor oscuro con anillo cian, inspirado en una imagen de referencia del usuario, sin copiarla). Tiene caras (idle, happy, wave, think, wow), parpadeo y propulsor.
 
 ## Repositorio y despliegue
@@ -77,14 +77,14 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 - `finanzas-app.tsx`: armazón (cabecera, barra lateral en escritorio ≥1024 px, barra inferior en móvil/tablet, menú «+», diálogos) y todas las acciones sobre los datos.
 - Pantallas: `home-view.tsx`, `views.tsx` (Análisis, Movimientos, Presupuestos, Metas, Ajustes; heredadas de la primera versión), `hormiga-view.tsx`, `work-view.tsx` (Jornadas y Nóminas), `more-view.tsx`.
 - Formularios: `dialogs.tsx` (movimiento, meta, aportación, fijo, categoría, confirmación), `work-dialogs.tsx` (jornada, nómina, jornada habitual), `schedule-dialog.tsx` (horario por turnos), `onboarding.tsx` (bienvenida).
-- Orbi: `orbi.tsx` (dibujo), `orbi-guide.tsx` (`OrbiBuddy` flotante y `OrbiTour`), `splash.tsx` (apertura), `logo.tsx`.
-- Otros: `account-card.tsx` (cuenta, conflicto), `app-skeleton.tsx`, `kit.tsx` (iconos de categoría, `MiniBars`, `Meter`, `Stat`, `OrbitDeco`, `useCountUp`), `theme-toggle.tsx`.
-- `public/sw.js` (versión `orbe-v2`: páginas red primero, estáticos caché primero), `public/icons/`, `public/email/` (imágenes de los correos), `marca/` (imágenes de perfil del correo de soporte).
+- Orbi: `orbi.tsx` (dibujo), `orbi-guide.tsx` (`OrbiBuddy`, en la cabecera en móvil y flotando en la esquina en escritorio, y `OrbiTour`), `splash.tsx` (apertura), `logo.tsx`.
+- Otros: `account-card.tsx` (cuenta, conflicto), `app-skeleton.tsx`, `kit.tsx` (piezas comunes: `HeroCard`, `Money`, `ListRow`, `Segmented`, `Chip`, `Stat`, `MiniBars`, `Meter`, iconos de categoría, `useCountUp`), `theme-toggle.tsx`.
+- `public/sw.js` (versión en `CACHE`, súbela si cambian los iconos: páginas red primero, estáticos caché primero), `public/icons/`, `public/email/` (imágenes de los correos), `marca/` (imágenes de perfil del correo de soporte).
 
 ## Decisiones y preferencias del usuario
 
 - **Principio rector (2026-11-23)**: gestionar dinero y horarios de forma sencilla y rápida; poco texto, pocos pasos, todo a toques. Antes de añadir una función, pensar cómo hacerla en un toque.
-- Estética (2026-11-23): shader «Silk» de 21st.dev con la paleta turquesa de la app (#0F1A1C, #23717B, #12B2C1, #E5F9F8); glassmorphism; isla dinámica para todos los avisos (`toast` de `@/lib/notify`, ya no sonner); apertura futurista sobre ahorro y crecimiento.
+- Estética (2026-12-27): sencilla, intuitiva y minimalista. Sustituye al shader «Silk», el cristal y la paleta turquesa de noviembre. Se mantiene la isla dinámica para todos los avisos (`toast` de `@/lib/notify`).
 - Calendario: verde = libre, rojo = trabajo, amarillo = cubro a alguien; notas por día.
 - Navegación: menú lateral con tres rayas arriba a la derecha; estado de la nube como icono (verde ✓ / rojo !).
 
@@ -155,7 +155,7 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 
 - `components/smooth-scroll.tsx`: en escritorio (`hover: hover` y `pointer: fine`) **no hay Lenis**: scroll suave nativo de Chrome, que va en su propio hilo (Lenis daba tirones al usuario, con portátil de doble gráfica: Radeon 780M integrada + RTX 5060; Chrome usa la integrada). En táctil, Lenis con `lerp: 0.12`, `allowNestedScroll` y `autoRaf`. No volver a `duration`.
 - `lib/scroll.ts`: sin Lenis, `setScrollLocked` pone `html.scroll-locked` (overflow: clip) y `scrollToY` usa `behavior: "instant"` / `"smooth"`.
-- Fondo: `<SilkShader lite>` (media resolución, ~30 fps). En escritorio, las tarjetas y el menú lateral sin `backdrop-blur`, y la cabecera con `lg:backdrop-blur-md`; el desenfoque sobre un fondo animado se recalcula en cada fotograma.
+- Fondo: degradado fijo (`bg-sky`), sin shaders. `components/silk-shader.tsx` ya no lo usa la app, pero **no se borra**: lo necesita el motor de vídeo (`video Orbi/07_Proyectos_Editables/motor/`).
 
 ## Compartir
 
@@ -175,4 +175,5 @@ Orbe es una app de finanzas personales en español (España, euros) para móvil,
 
 ## Pantalla de entrada
 
+- Diseño copiado de la de IRONLOG a petición del usuario (relieve suave: utilidades `neu-*` y `acceso-medidas` en `globals.css`, solo para esta pantalla), en índigo y con Orbi en el panel de escritorio. Como Orbe entra sin contraseña, son dos pasos: correo y código. La lógica está en `useLoginForm` (`account-card.tsx`), compartida con la tarjeta de «Tu cuenta».
 - `LoginGate` (`components/finanzas/login-gate.tsx`) se muestra si hay nube, no hay sesión y no se eligió «sin cuenta» (`orbe.cuenta=local`). Al pasar de tener usuario a no tenerlo (cerrar sesión/borrar cuenta) se borra `orbe.cuenta` y vuelve a salir. El efecto de bienvenida/tutorial espera a que se cierre (`gate` en sus dependencias).

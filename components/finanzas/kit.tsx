@@ -4,6 +4,7 @@ import * as React from "react"
 import {
   BriefcaseIcon,
   BusIcon,
+  ChevronDownIcon,
   CircleDollarSignIcon,
   CoffeeIcon,
   GiftIcon,
@@ -50,7 +51,7 @@ export function CatIcon({ id, income, className }: { id: string; income?: boolea
       aria-hidden
       className={cn(
         "grid size-11 shrink-0 place-items-center rounded-2xl",
-        income ? "bg-in/12 text-in" : "bg-secondary text-foreground/80",
+        income ? "bg-pos/12 text-pos" : "bg-secondary text-primary",
         className
       )}
     >
@@ -61,7 +62,7 @@ export function CatIcon({ id, income, className }: { id: string; income?: boolea
 
 export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="mt-2 mb-2.5 flex items-center justify-between gap-3 px-1">
+    <div className="mt-2 mb-3 flex min-h-8 items-center justify-between gap-3 px-1">
       <h2 className="font-heading text-lg font-semibold tracking-tight">{children}</h2>
       {action}
     </div>
@@ -70,7 +71,7 @@ export function SectionTitle({ children, action }: { children: React.ReactNode; 
 
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={cn("text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase", className)}>
+    <p className={cn("text-[13px] font-medium text-muted-foreground", className)}>
       {children}
     </p>
   )
@@ -82,7 +83,7 @@ export function Chip({
   className,
 }: {
   children: React.ReactNode
-  tone?: "neutral" | "good" | "bad" | "gold" | "glass"
+  tone?: "neutral" | "good" | "bad" | "gold"
   className?: string
 }) {
   return (
@@ -90,10 +91,9 @@ export function Chip({
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap",
         tone === "neutral" && "bg-secondary text-secondary-foreground",
-        tone === "good" && "bg-good/15 text-good",
+        tone === "good" && "bg-good/12 text-good",
         tone === "bad" && "bg-bad/12 text-bad",
-        tone === "gold" && "bg-gold text-[#1f2b2d]",
-        tone === "glass" && "bg-white/12 text-white ring-1 ring-white/15",
+        tone === "gold" && "bg-gold-soft text-gold-ink",
         className
       )}
     >
@@ -102,22 +102,202 @@ export function Chip({
   )
 }
 
+/** Ficha de dato: icono y etiqueta arriba, valor grande y una nota corta debajo. */
 export function Stat({
+  icon: Icon,
   label,
   value,
   sub,
   className,
 }: {
+  icon?: LucideIcon
   label: string
   value: React.ReactNode
   sub?: React.ReactNode
   className?: string
 }) {
   return (
-    <div className={cn("grid min-w-0 gap-0.5 rounded-2xl bg-card/75 p-3.5 ring-1 backdrop-blur-xl lg:backdrop-blur-none ring-foreground/8", className)}>
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="truncate font-heading text-xl font-semibold tracking-tight tabular-nums">{value}</span>
-      {sub ? <span className="text-[11px] text-muted-foreground">{sub}</span> : null}
+    <div className={cn("surface grid min-w-0 content-start gap-1 rounded-[22px] p-4", className)}>
+      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        {Icon ? <Icon className="size-4 shrink-0" strokeWidth={1.9} /> : null}
+        {label}
+      </span>
+      <span className="truncate font-heading text-xl font-bold tracking-tight tabular-nums">{value}</span>
+      {sub ? <span className="text-xs text-muted-foreground">{sub}</span> : null}
+    </div>
+  )
+}
+
+/**
+ * Importe con la parte entera grande y el símbolo y los céntimos pequeños.
+ * `text` es un importe ya formateado (eur, eurM, eurS, eur0).
+ */
+export function Money({ text, className }: { text: string; className?: string }) {
+  const m = /^(\D*)([\d.\s]*\d)(,\d+)?(.*)$/.exec(text)
+  if (!m) return <span className={className}>{text}</span>
+  const small = "text-[max(0.52em,12px)] font-semibold tracking-normal opacity-70"
+  // El signo va del mismo tamaño que la cifra; el símbolo de delante ($, US$), pequeño.
+  const sign = /^[+\u2212-]/.test(m[1]) ? m[1][0] : ""
+  const pre = m[1].slice(sign.length)
+  return (
+    <span className={cn("whitespace-nowrap tabular-nums", className)}>
+      {sign}
+      {pre ? <span className={small}>{pre}</span> : null}
+      {m[2]}
+      <span className={small}>
+        {m[3]}
+        {m[4]}
+      </span>
+    </span>
+  )
+}
+
+/**
+ * Tarjeta principal de cada pantalla: una cifra protagonista. Con `more`, una pestaña
+ * con flecha en el borde de abajo despliega el detalle.
+ */
+export function HeroCard({
+  label,
+  amount,
+  action,
+  children,
+  more,
+  moreLabel = "Ver detalle",
+  moreTour,
+  className,
+  ...rest
+}: {
+  label: React.ReactNode
+  /** Importe o cifra ya formateada. */
+  amount: string
+  action?: React.ReactNode
+  children?: React.ReactNode
+  more?: React.ReactNode
+  moreLabel?: string
+  moreTour?: string
+} & Omit<React.ComponentProps<"section">, "children">) {
+  const [open, setOpen] = React.useState(false)
+  const id = React.useId()
+  // Con importes muy largos (p. ej. millones de pesos) la cifra encoge para caber en la tarjeta.
+  const n = amount.length
+  return (
+    <section
+      {...rest}
+      className={cn("surface-solid @container relative min-w-0 rounded-[30px] p-5", more && "mb-5", className)}
+    >
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <p className="text-sm font-medium text-muted-foreground first-letter:uppercase">{label}</p>
+        {action}
+      </div>
+      <p
+        className="mt-2 font-heading text-[56px] leading-none font-bold tracking-[-0.045em]"
+        style={n > 9 ? { fontSize: `min(56px, calc(100cqw / ${(n * 0.5).toFixed(2)}))` } : undefined}
+      >
+        <Money text={amount} />
+      </p>
+      {children}
+      {more ? (
+        <>
+          {open ? (
+            <div id={id} className="view-in mt-5 border-t pt-4">
+              {more}
+            </div>
+          ) : null}
+          <button
+            type="button"
+            data-tour={moreTour}
+            aria-expanded={open}
+            aria-controls={open ? id : undefined}
+            aria-label={open ? "Ocultar detalle" : moreLabel}
+            onClick={() => setOpen(!open)}
+            className="absolute top-full left-1/2 grid h-6 w-16 -translate-x-1/2 place-items-center rounded-b-[20px] bg-card shadow-[0_10px_14px_-10px_var(--shade)] outline-none after:absolute after:-inset-x-4 after:-top-3 after:-bottom-3 focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ChevronDownIcon className={cn("-mt-1 size-5 transition-transform", open && "rotate-180")} strokeWidth={2.4} />
+          </button>
+        </>
+      ) : null}
+    </section>
+  )
+}
+
+/** Fila de lista: icono, título, nota y cifra a la derecha. */
+export function ListRow({
+  icon,
+  title,
+  badge,
+  sub,
+  amount,
+  amountClass,
+  right,
+  onClick,
+  className,
+}: {
+  icon: React.ReactNode
+  title: React.ReactNode
+  badge?: React.ReactNode
+  sub?: React.ReactNode
+  amount?: string
+  amountClass?: string
+  right?: React.ReactNode
+  onClick?: () => void
+  className?: string
+}) {
+  const body = (
+    <>
+      {icon}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-semibold tracking-tight">{title}</span>
+        {sub || badge ? (
+          <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+            {badge}
+            <span className="truncate">{sub}</span>
+          </span>
+        ) : null}
+      </span>
+      {amount ? <Money text={amount} className={cn("font-heading text-[17px] font-bold tracking-tight", amountClass)} /> : null}
+      {right}
+    </>
+  )
+  const cls = cn("flex w-full items-center gap-3 px-3 py-2.5 text-left text-[15px]", className)
+  return onClick ? (
+    <button type="button" onClick={onClick} className={cn(cls, "transition-colors hover:bg-muted/50")}>
+      {body}
+    </button>
+  ) : (
+    <div className={cls}>{body}</div>
+  )
+}
+
+/** Selector de dos o más opciones en forma de píldora. */
+export function Segmented<T extends string>({
+  value,
+  onChange,
+  options,
+  label,
+  className,
+}: {
+  value: T
+  onChange: (v: T) => void
+  options: readonly (readonly [T, string])[]
+  label: string
+  className?: string
+}) {
+  return (
+    <div role="group" aria-label={label} className={cn("flex gap-1 rounded-full bg-muted p-1", className)}>
+      {options.map(([v, l]) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={value === v}
+          onClick={() => onChange(v)}
+          className={cn(
+            "h-9 flex-1 rounded-full px-4 text-sm font-semibold text-muted-foreground transition-colors",
+            value === v && "bg-card text-foreground shadow-[0_2px_8px_-2px_var(--shade)]"
+          )}
+        >
+          {l}
+        </button>
+      ))}
     </div>
   )
 }
@@ -172,7 +352,7 @@ export function MiniBars({
             >
               <span
                 className={cn(
-                  "pointer-events-none absolute z-10 rounded-md bg-foreground px-1.5 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap text-background opacity-0 shadow transition-opacity",
+                  "pointer-events-none absolute z-10 rounded-full bg-foreground px-2 py-0.5 text-[10px] tabular-nums font-semibold whitespace-nowrap text-background opacity-0 shadow transition-opacity",
                   on && "opacity-100"
                 )}
                 style={{ bottom: h + 6 }}
@@ -181,8 +361,8 @@ export function MiniBars({
               </span>
               <span
                 className={cn(
-                  "w-full max-w-9 rounded-t-[6px] rounded-b-[3px] transition-[background-color,filter]",
-                  d.highlight ? "bg-gold" : d.muted ? "bg-muted-foreground/20" : "bg-primary/35 dark:bg-primary/45",
+                  "w-full max-w-7 rounded-[8px] transition-[background-color,filter]",
+                  d.highlight ? "bg-hero" : d.muted ? "bg-muted-foreground/20" : "bg-hero/25 dark:bg-hero/45",
                   on && "brightness-90 dark:brightness-125",
                   "group-focus-visible:ring-2 group-focus-visible:ring-ring"
                 )}
@@ -247,33 +427,6 @@ export function Meter({
 
 export const WEEKDAYS = ["L", "M", "X", "J", "V", "S", "D"]
 export const WEEKDAY_NAMES = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
-
-/** Decoración de marca: un orbe con un satélite girando en su órbita. */
-export function OrbitDeco({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 220 220" aria-hidden className={cn("pointer-events-none absolute -top-14 -right-16 size-60", className)}>
-      <defs>
-        <radialGradient id="orbit-planet" cx="0.35" cy="0.3" r="0.8">
-          <stop offset="0" stopColor="#7ff0f8" stopOpacity="0.55" />
-          <stop offset="0.5" stopColor="#12b2c1" stopOpacity="0.28" />
-          <stop offset="1" stopColor="#12b2c1" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="110" cy="110" r="46" fill="url(#orbit-planet)" />
-      <circle cx="110" cy="110" r="30" fill="none" stroke="#e5f9f8" strokeOpacity="0.18" />
-      <g transform="rotate(-24 110 110)">
-        <ellipse cx="110" cy="110" rx="96" ry="38" fill="none" stroke="#12b2c1" strokeOpacity="0.45" strokeWidth="1.5" />
-        <ellipse cx="110" cy="110" rx="72" ry="27" fill="none" stroke="#e5f9f8" strokeOpacity="0.14" />
-        <g transform="translate(110 110) scale(1 0.396)">
-          <g className="orbit-spin">
-            <circle cx="96" cy="0" r="9" fill="#12b2c1" opacity="0.35" />
-            <circle cx="96" cy="0" r="5" fill="#e5f9f8" />
-          </g>
-        </g>
-      </g>
-    </svg>
-  )
-}
 
 /** Anima un número desde 0 hasta su valor la primera vez que se muestra. */
 export function useCountUp(value: number, ms = 900) {

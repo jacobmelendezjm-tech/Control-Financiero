@@ -17,7 +17,7 @@ import { AccountCard } from "@/components/finanzas/account-card"
 import type { Cloud } from "@/hooks/use-cloud"
 import type { Reminders } from "@/hooks/use-reminders"
 import { RemindersCard } from "@/components/finanzas/reminders-card"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Eyebrow } from "@/components/finanzas/kit"
 import { MonedaPicker } from "@/components/finanzas/moneda-picker"
@@ -56,7 +56,7 @@ export function MoreView({
   const [name, setName] = React.useState(nombre)
 
   return (
-    <div className="view-in grid gap-4 lg:grid-cols-2 lg:items-start">
+    <div className="view-in grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
       <div className="grid min-w-0 gap-4">
         <div id="sec-cuenta" className="scroll-mt-24">
           <AccountCard cloud={cloud} />
@@ -67,8 +67,7 @@ export function MoreView({
       </div>
 
       <div className="grid min-w-0 gap-4">
-        <section id="sec-orbi" className="relative scroll-mt-24 overflow-hidden rounded-[28px] bg-card p-5 ring-1 ring-foreground/8">
-          <div aria-hidden className="absolute -right-6 -bottom-8 size-40 rounded-full bg-glow/15 blur-2xl" />
+        <section id="sec-orbi" className="surface scroll-mt-24 rounded-[26px] p-5">
           <div className="relative flex items-center gap-4">
             <Orbi mood="wave" className="w-20 shrink-0" />
             <div className="min-w-0">
@@ -78,38 +77,39 @@ export function MoreView({
           </div>
           <div className="relative mt-4 grid gap-3">
             <div className="grid grid-cols-2 gap-2">
-              <Button onClick={onProfile} variant="outline" className="h-11 rounded-2xl">
+              <Button onClick={onProfile} variant="outline" className="h-11">
                 Editar mi perfil
               </Button>
-              <Button onClick={onTour} className="h-11 rounded-2xl">
+              <Button onClick={onTour} className="h-11">
                 Ver el tutorial
               </Button>
             </div>
-            <Label className="flex items-center gap-2.5 font-normal">
-              <Checkbox checked={buddyOn} onCheckedChange={(v) => onBuddy(!!v)} />
-              Mostrar a Orbi flotando en la app
+            <Label className="flex items-center justify-between gap-3 font-medium">
+              Mostrar a Orbi en la app
+              <Switch checked={buddyOn} onCheckedChange={(v) => onBuddy(v)} />
             </Label>
           </div>
         </section>
 
         {!pwa.installed ? (
-          <section id="sec-instalar" className="bg-hero-gradient relative scroll-mt-24 overflow-hidden rounded-[28px] p-5 text-hero-foreground">
+          <section id="sec-instalar" className="surface scroll-mt-24 rounded-[26px] p-5">
             <div className="flex items-center gap-3">
-              <OrbeMark className="size-14 rounded-2xl" />
+              <OrbeMark className="size-14" />
               <div>
                 <p className="font-heading text-lg font-semibold">Instala Orbe en tu móvil</p>
-                <p className="text-sm text-hero-foreground/75">Se abre como una app, a pantalla completa y sin conexión.</p>
+                <p className="text-sm text-muted-foreground">Se abre como una app, a pantalla completa y sin conexión.</p>
               </div>
             </div>
             {pwa.canInstall ? (
               <Button
                 onClick={() => pwa.install()}
-                className="mt-4 h-12 w-full rounded-2xl bg-gold text-[15px] font-semibold text-[#1f2b2d] hover:bg-gold/90"
+                size="lg"
+                className="mt-4 w-full"
               >
                 <DownloadIcon className="size-5" /> Instalar app
               </Button>
             ) : pwa.ios ? (
-              <ol className="mt-4 grid gap-2 text-sm text-hero-foreground/90">
+              <ol className="mt-4 grid gap-2 text-sm">
                 <li className="flex items-center gap-2">
                   1. Pulsa <ShareIcon className="size-4" /> <b>Compartir</b> en Safari
                 </li>
@@ -118,7 +118,7 @@ export function MoreView({
                 </li>
               </ol>
             ) : (
-              <p className="mt-4 text-sm text-hero-foreground/85">
+              <p className="mt-4 text-sm text-muted-foreground">
                 Abre el menú del navegador (⋮) y pulsa <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.
               </p>
             )}
@@ -142,7 +142,7 @@ export function MoreView({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
-              <Button type="submit" variant="outline">
+              <Button type="submit" variant="outline" className="h-11">
                 Guardar
               </Button>
             </form>

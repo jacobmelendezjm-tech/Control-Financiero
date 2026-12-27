@@ -66,7 +66,7 @@ function Row({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] transition-colors hover:bg-muted",
+        "flex min-h-11 w-full items-center gap-3 rounded-full px-3.5 text-left text-[15px] transition-colors hover:bg-muted",
         active && "bg-secondary font-semibold"
       )}
     >
@@ -83,7 +83,7 @@ function Row({
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-0.5">
-      <p className="px-3 pb-1 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">{title}</p>
+      <p className="px-3 pb-1 text-[13px] font-medium text-muted-foreground">{title}</p>
       {children}
     </div>
   )
@@ -125,16 +125,16 @@ export function SideMenu({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/25 backdrop-blur-[2px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-[rgb(20_20_40/0.32)] backdrop-blur-[3px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
         <DialogPrimitive.Popup
           data-lenis-prevent
-          className="pt-safe pb-safe fixed inset-y-0 right-0 z-50 flex w-[min(340px,88vw)] flex-col bg-card/80 shadow-2xl backdrop-blur-2xl ring-1 ring-foreground/10 outline-none duration-300 data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right"
+          className="pt-safe pb-safe fixed inset-y-0 right-0 z-50 flex w-[min(340px,88vw)] flex-col rounded-l-[30px] bg-card shadow-2xl outline-none duration-300 data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right"
         >
           <div className="flex items-center justify-between px-4 pt-3 pb-2">
             <DialogPrimitive.Title render={<div />}>
               <OrbeWordmark />
             </DialogPrimitive.Title>
-            <DialogPrimitive.Close className="grid size-10 place-items-center rounded-full hover:bg-muted" aria-label="Cerrar menú">
+            <DialogPrimitive.Close className="grid size-10 place-items-center rounded-full bg-muted" aria-label="Cerrar menú">
               <XIcon className="size-5" />
             </DialogPrimitive.Close>
           </div>
@@ -143,7 +143,7 @@ export function SideMenu({
           <button
             type="button"
             onClick={section("cuenta")}
-            className="mx-3 mb-2 flex items-center gap-3 rounded-2xl bg-muted/70 p-3 text-left hover:bg-muted"
+            className="mx-3 mb-2 flex items-center gap-3 rounded-[22px] bg-muted/70 p-3 text-left hover:bg-muted"
           >
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-hero font-heading text-lg font-semibold text-hero-foreground">
               {name ? name.charAt(0).toUpperCase() : <UserRoundIcon className="size-5" />}

@@ -6,25 +6,25 @@ import {
   ArrowUpRightIcon,
   BugIcon,
   ChartPieIcon,
+  CheckIcon,
   ChevronRightIcon,
   ClockIcon,
   FileTextIcon,
   PiggyBankIcon,
-  SparklesIcon,
   TargetIcon,
-  TrendingDownIcon,
-  TrendingUpIcon,
   XIcon,
+  type LucideIcon,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import {
   CatIcon,
   Chip,
-  Eyebrow,
+  HeroCard,
+  ListRow,
   Meter,
   MiniBars,
+  Money,
   SectionTitle,
   WEEKDAYS,
   WEEKDAY_NAMES,
@@ -35,12 +35,14 @@ import {
   MINUS,
   addMonths,
   balanceUpTo,
+  cap,
   catMap,
   eur,
   eur0,
   eurM,
   eurS,
   hormigaStats,
+  monthLabel,
   monthStats,
   pad,
   pct,
@@ -52,19 +54,8 @@ import {
   type Tx,
   type TxType,
 } from "@/lib/finance"
-import {
-  addDays,
-  dayTotals,
-  fmtH,
-  fmtMin,
-  monthDays,
-  netPerHour,
-  summarize,
-  weekStart,
-  weekTarget,
-} from "@/lib/work"
+import { addDays, dayTotals, fmtH, summarize, weekStart, weekTarget } from "@/lib/work"
 import { Orbi } from "@/components/finanzas/orbi"
-import { SilkShader } from "@/components/silk-shader"
 import { cn } from "@/lib/utils"
 
 export type HomeGo =
@@ -76,7 +67,7 @@ export type HomeGo =
   | "metas"
   | "presupuesto"
 
-function greeting() {
+export function greeting() {
   const h = new Date().getHours()
   return h < 6
     ? "Buenas noches"
@@ -148,14 +139,12 @@ export function HomeView({
     (_, i) => map[addDays(ws, i)]
   ).filter(Boolean)
   const wk = summarize(weekDays, data.work.cfg)
-  const mo = summarize(monthDays(map, cur), data.work.cfg)
   const target = weekTarget(ws, data.work.cfg)
   const clockedToday = !!map[today]
 
   const hs = hormigaStats(data, cur)
-  const pend = pendingRecs(data.settings.recs, txs)
+  const pend = [...pendingRecs(data.settings.recs, txs)].sort((x, y) => x.dia - y.dia)
   const saved = data.goals.reduce((a, g) => a + Math.max(0, g.ah), 0)
-  const perHour = netPerHour(data)
   const ahorroMes = data.settings.perfil?.ahorroMes || 0
   // Personalización: lo que eligió en «¿Qué te interesa?».
   const intereses = data.settings.perfil?.intereses || []
@@ -165,185 +154,112 @@ export function HomeView({
     intereses.includes("horas") ||
     cobro === "fija" ||
     cobro === "horas"
-  const SHORTCUTS = [
+  const SHORTCUTS: { k: string; label: string; Icon: LucideIcon; fn: () => void }[] = [
     {
       k: "horas",
-      label: "Fichar",
+      label: clockedToday ? "Fichado" : "Fichar",
       Icon: ClockIcon,
       fn: clockedToday ? () => onGo("trabajo") : onClock,
-      hi: true,
     },
-    {
-      k: "nominas",
-      label: "Nóminas",
-      Icon: FileTextIcon,
-      fn: () => onGo("nominas"),
-      hi: false,
-    },
-    {
-      k: "hormiga",
-      label: "Hormiga",
-      Icon: BugIcon,
-      fn: () => onGo("hormiga"),
-      hi: false,
-    },
-    {
-      k: "ahorro",
-      label: "Ahorro",
-      Icon: PiggyBankIcon,
-      fn: () => onGo("metas"),
-      hi: false,
-    },
-    {
-      k: "presupuesto",
-      label: "Presupuesto",
-      Icon: TargetIcon,
-      fn: () => onGo("presupuesto"),
-      hi: false,
-    },
-    {
-      k: "gastos",
-      label: "Análisis",
-      Icon: ChartPieIcon,
-      fn: () => onGo("resumen"),
-      hi: false,
-    },
-  ] as const
-  // Sin intereses: los cuatro de siempre. Con intereses: primero los suyos, luego el resto.
-  const shortcuts = (
-    intereses.length
-      ? [
-          ...intereses.flatMap((i) => SHORTCUTS.filter((x) => x.k === i)),
-          ...SHORTCUTS.filter(
-            (x) => !intereses.includes(x.k) && (x.k !== "horas" || works)
-          ),
-        ]
-      : SHORTCUTS
-  ).slice(0, 4)
+    { k: "nominas", label: "Nóminas", Icon: FileTextIcon, fn: () => onGo("nominas") },
+    { k: "hormiga", label: "Hormiga", Icon: BugIcon, fn: () => onGo("hormiga") },
+    { k: "ahorro", label: "Ahorro", Icon: PiggyBankIcon, fn: () => onGo("metas") },
+    { k: "presupuesto", label: "Límites", Icon: TargetIcon, fn: () => onGo("presupuesto") },
+    { k: "gastos", label: "Análisis", Icon: ChartPieIcon, fn: () => onGo("resumen") },
+  ]
+  // Dos accesos: los primeros de sus intereses o, si no eligió, fichar y nóminas.
+  const shortcuts = [
+    ...intereses.flatMap((i) => SHORTCUTS.filter((x) => x.k === i)),
+    ...SHORTCUTS.filter((x) => !(intereses as string[]).includes(x.k) && (x.k !== "horas" || works)),
+  ].slice(0, 2)
   const ahorrado = Math.max(0, st.bal)
-
   const shownTotal = useCountUp(total)
-  // Con importes muy largos (p. ej. millones de pesos) la cifra encoge para caber en la tarjeta.
-  const totalChars = eurM(total).length
-  const tip = buildTip({ hs, st, vsPrev, mo, perHour, rate: st.rate })
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-      <div className="stagger grid min-w-0 gap-4">
-        <div className="px-1">
-          <Eyebrow>{greeting()}</Eyebrow>
-          <p className="font-heading text-2xl font-semibold tracking-tight">
-            {data.settings.nombre ? data.settings.nombre : "Tu dinero hoy"}
-          </p>
-        </div>
-
-        {/* Tarjeta principal */}
-        <section
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div className="stagger grid min-w-0 grid-cols-1 gap-4">
+        <HeroCard
           data-tour="saldo"
           aria-label="Saldo"
-          className="@container relative isolate overflow-hidden rounded-[28px] bg-[#0f1a1c] p-5 text-white shadow-[0_24px_48px_-20px_rgb(13_138_158/0.7)]"
+          label="Saldo total"
+          amount={eurM(shownTotal)}
+          action={
+            <Button size="sm" onClick={() => onGo("resumen")}>
+              {cap(monthLabel(cur))} <ChevronRightIcon />
+            </Button>
+          }
+          moreLabel="Ver tu semana"
+          moreTour="gasto7"
+          more={
+            <div className="grid gap-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="font-semibold">Últimos 7 días</p>
+                <Money text={eur(weekTotal)} className="font-bold" />
+              </div>
+              <MiniBars
+                height={110}
+                data={week.map((d) => ({
+                  key: d,
+                  label: WEEKDAYS[wdOf(d)],
+                  value: spentByDay[d],
+                  display: eur(spentByDay[d]),
+                  highlight: weekTotal > 0 && d === maxDay,
+                }))}
+              />
+              <p className="text-xs text-muted-foreground">
+                {weekTotal > 0 ? `El día que más gastaste fue el ${WEEKDAY_NAMES[wdOf(maxDay)]}.` : "Sin gastos esta semana."}
+                {vsPrev != null && isFinite(vsPrev)
+                  ? ` Este mes llevas un ${pct(Math.abs(vsPrev))} ${vsPrev <= 0 ? "menos" : "más"} que el mes pasado a estas alturas.`
+                  : ""}
+              </p>
+            </div>
+          }
         >
-          <SilkShader className="absolute inset-0 -z-10" />
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 bg-gradient-to-br from-black/60 via-black/30 to-black/55"
-          />
-          <div className="relative flex items-start justify-between gap-3">
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-white/75 uppercase">
-              Saldo total
-            </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             {txs.length ? (
-              <Chip tone="gold">
-                {st.bal >= 0 ? (
-                  <TrendingUpIcon className="size-3.5" />
-                ) : (
-                  <TrendingDownIcon className="size-3.5" />
-                )}
-                {eurS(st.bal)} este mes
-              </Chip>
+              <Chip tone={st.bal >= 0 ? "good" : "bad"}>{eurS(st.bal)} este mes</Chip>
+            ) : (
+              <span className="text-sm text-muted-foreground">Aún sin movimientos este mes</span>
+            )}
+            {txs.length ? (
+              <p className="flex gap-3 text-sm font-medium text-muted-foreground tabular-nums">
+                <span className="inline-flex items-center gap-1">
+                  <ArrowDownLeftIcon className="size-4 text-pos" aria-label="Ingresos" /> {eur0(st.inc)}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <ArrowUpRightIcon className="size-4 text-out" aria-label="Gastos" /> {eur0(st.exp)}
+                </span>
+              </p>
             ) : null}
           </div>
-          <p
-            className="relative mt-2 font-heading text-[clamp(2.4rem,11vw,3.4rem)] leading-none font-semibold tracking-tight tabular-nums"
-            style={totalChars > 10 ? { fontSize: `min(clamp(2.4rem, 11vw, 3.4rem), calc(100cqw / ${(totalChars * 0.64).toFixed(2)}))` } : undefined}
-          >
-            {eurM(shownTotal)}
-          </p>
-          <p className="relative mt-2 text-sm text-white/85">
-            <span className="inline-flex items-center gap-1">
-              <ArrowDownLeftIcon className="size-3.5" /> {eur0(st.inc)}
-            </span>
-            <span className="ml-3 inline-flex items-center gap-1">
-              <ArrowUpRightIcon className="size-3.5" /> {eur0(st.exp)}
-            </span>
-            {st.rate != null && st.inc > 0 ? (
-              <span className="ml-3">{pct(Math.max(0, st.rate))} ahorro</span>
-            ) : null}
-          </p>
-          <div
-            data-tour="botones"
-            className="relative mt-5 grid grid-cols-2 gap-2.5"
-          >
-            <Button
-              onClick={() => onNewTx("i")}
-              className="h-12 rounded-2xl bg-gold text-[15px] font-semibold text-[#1f2b2d] hover:bg-gold/90"
-            >
-              <ArrowDownLeftIcon className="size-5" />
-              Ingreso
-            </Button>
-            <Button
-              onClick={() => onNewTx("g")}
-              variant="outline"
-              className="h-12 rounded-2xl border-white/25 bg-white/8 text-[15px] font-semibold text-white hover:bg-white/15 hover:text-white dark:border-white/25 dark:bg-white/8"
-            >
-              <ArrowUpRightIcon className="size-5" />
-              Gasto
-            </Button>
-          </div>
-        </section>
+        </HeroCard>
 
-        {/* Accesos rápidos */}
-        <nav
-          data-tour="accesos"
-          aria-label="Accesos rápidos"
-          className="grid grid-cols-4 gap-2"
-        >
-          {shortcuts.map(({ label, Icon, fn, hi }) => (
-            <button
-              key={label}
-              type="button"
-              onClick={fn}
-              className="grid justify-items-center gap-1.5 rounded-2xl py-1 text-xs font-medium text-foreground/80 active:scale-[0.97]"
-            >
-              <span
-                className={cn(
-                  "grid size-14 place-items-center rounded-2xl ring-1 ring-foreground/8 transition-colors",
-                  hi && !clockedToday
-                    ? "bg-gold text-[#1f2b2d] ring-0"
-                    : "bg-card/75 backdrop-blur-xl lg:backdrop-blur-none"
-                )}
-              >
-                <Icon className="size-5.5" strokeWidth={1.9} />
-              </span>
-              {label === "Fichar" && clockedToday ? "Fichado" : label}
-            </button>
-          ))}
+        {/* Apuntar y accesos */}
+        <nav aria-label="Accesos rápidos" className="grid grid-cols-2 gap-2.5">
+          <div data-tour="botones" className="grid grid-cols-2 gap-2.5">
+            <ActionTile label="Gasto" Icon={ArrowUpRightIcon} tone="bg-hero text-hero-foreground glow-primary" onClick={() => onNewTx("g")} />
+            <ActionTile label="Ingreso" Icon={ArrowDownLeftIcon} tone="bg-pos/14 text-pos" onClick={() => onNewTx("i")} />
+          </div>
+          <div data-tour="accesos" className="grid grid-cols-2 gap-2.5">
+            {shortcuts.map((x, i) => (
+              <ActionTile
+                key={x.k}
+                label={x.label}
+                Icon={x.Icon}
+                tone={i === 0 ? "bg-gold-soft text-gold-ink" : "bg-muted text-foreground"}
+                onClick={x.fn}
+              />
+            ))}
+          </div>
         </nav>
 
         {profileCard ? (
-          <section className="relative flex items-center gap-3 overflow-hidden rounded-3xl bg-card p-4 pr-10 ring-1 ring-glow/40">
+          <section className="surface relative flex items-center gap-3 rounded-[26px] p-4 pr-10">
             <Orbi mood="wave" className="w-14 shrink-0" />
             <div className="min-w-0">
-              <p className="font-heading font-semibold">Personaliza Orbe</p>
-              <p className="text-sm text-muted-foreground">
-                Dime qué te interesa y pongo delante lo tuyo. Menos de un
-                minuto.
-              </p>
-              <Button
-                size="sm"
-                className="mt-2 rounded-full"
-                onClick={profileCard.onStart}
-              >
+              <p className="font-semibold">Hazla tuya</p>
+              <p className="text-sm text-muted-foreground">Dime qué te interesa y lo pongo delante.</p>
+              <Button size="sm" className="mt-2" onClick={profileCard.onStart}>
                 Empezar
               </Button>
             </div>
@@ -351,325 +267,200 @@ export function HomeView({
               type="button"
               aria-label="Ocultar esta tarjeta"
               onClick={profileCard.onDismiss}
-              className="absolute top-3 right-3 grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-muted"
+              className="absolute top-3 right-3 grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted"
             >
               <XIcon className="size-4" />
             </button>
           </section>
         ) : null}
 
-        {ahorroMes ? (
-          <Card>
-            <CardContent className="grid gap-2.5">
-              <div className="flex items-baseline justify-between gap-3">
-                <Eyebrow>Tu objetivo de ahorro este mes</Eyebrow>
-                <span className="text-xs text-muted-foreground">
-                  {pct(Math.min(1, ahorrado / ahorroMes))}
+        {/* Trabajo (solo si trabaja o le interesan las horas) */}
+        {works ? (
+          <section data-tour="trabajo" aria-label="Trabajo esta semana" className="surface grid gap-3 rounded-[26px] p-4">
+            <div className="flex items-center justify-between gap-3">
+              <button type="button" onClick={() => onGo("trabajo")} className="min-w-0 text-left">
+                <span className="block text-[13px] font-medium text-muted-foreground">Trabajo esta semana</span>
+                <span className="font-heading text-2xl font-bold tracking-tight tabular-nums">
+                  {fmtH(wk.min)} <span className="text-sm font-medium tracking-normal text-muted-foreground">de {fmtH(target)}</span>
                 </span>
-              </div>
-              <p className="font-heading text-2xl font-semibold tracking-tight tabular-nums">
-                {eur(ahorrado)}{" "}
-                <span className="text-base font-normal text-muted-foreground">
-                  de {eur(ahorroMes)}
-                </span>
-              </p>
-              <Meter
-                value={ahorrado / ahorroMes}
-                tone={ahorrado >= ahorroMes ? "good" : "gold"}
-                label="Ahorro del mes"
-              />
-              <p className="text-xs text-muted-foreground">
-                {ahorrado >= ahorroMes
-                  ? "¡Objetivo conseguido este mes! 🎉"
-                  : `Te faltan ${eur(ahorroMes - ahorrado)}. Cuenta lo que entra menos lo que sale este mes.`}
-              </p>
-            </CardContent>
-          </Card>
+              </button>
+              <Button size="sm" variant={clockedToday ? "secondary" : "default"} onClick={clockedToday ? () => onGo("trabajo") : onClock}>
+                <ClockIcon /> {clockedToday ? "Ver" : "Fichar hoy"}
+              </Button>
+            </div>
+            <Meter value={target ? wk.min / target : 0} label="Horas de la semana" />
+          </section>
         ) : null}
 
-        {/* Gasto de la semana */}
-        <Card data-tour="gasto7">
-          <CardContent className="grid gap-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <Eyebrow>Gasto del mes</Eyebrow>
-                <p className="mt-1 font-heading text-3xl font-semibold tracking-tight tabular-nums">
-                  {eur(st.exp)}
-                </p>
-              </div>
-              {vsPrev != null && isFinite(vsPrev) ? (
-                <Chip tone={vsPrev <= 0 ? "good" : "bad"}>
-                  {vsPrev <= 0 ? (
-                    <TrendingDownIcon className="size-3.5" />
-                  ) : (
-                    <TrendingUpIcon className="size-3.5" />
-                  )}
-                  {pct(Math.abs(vsPrev))} {vsPrev <= 0 ? "menos" : "más"}
-                </Chip>
-              ) : null}
-            </div>
-            <MiniBars
-              height={110}
-              data={week.map((d) => ({
-                key: d,
-                label: WEEKDAYS[wdOf(d)],
-                value: spentByDay[d],
-                display: eur(spentByDay[d]),
-                highlight: weekTotal > 0 && d === maxDay,
-              }))}
+        <div className="grid grid-cols-2 gap-2.5">
+          <TileButton
+            tour="hormiga"
+            Icon={BugIcon}
+            label="Gastos hormiga"
+            value={eur(hs.total)}
+            sub={`${eur0(hs.year)} al año`}
+            onClick={() => onGo("hormiga")}
+          />
+          {ahorroMes ? (
+            <TileButton
+              Icon={PiggyBankIcon}
+              label="Ahorro del mes"
+              value={eur(ahorrado)}
+              sub={ahorrado >= ahorroMes ? "¡Objetivo conseguido!" : `de ${eur(ahorroMes)}`}
+              meter={ahorrado / ahorroMes}
+              onClick={() => onGo("metas")}
             />
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <i className="size-2 rounded-full bg-gold" aria-hidden />
-              {weekTotal > 0
-                ? `Más gasto: ${WEEKDAY_NAMES[wdOf(maxDay)]} · ${eur(weekTotal)} en 7 días`
-                : "Sin gastos esta semana"}
-            </p>
-          </CardContent>
-        </Card>
+          ) : (
+            <TileButton
+              Icon={PiggyBankIcon}
+              label="Ahorrado"
+              value={eur(saved)}
+              sub={`${data.goals.length} ${data.goals.length === 1 ? "meta" : "metas"}`}
+              onClick={() => onGo("metas")}
+            />
+          )}
+        </div>
+      </div>
 
-        {/* Consejo */}
-        {tip ? (
-          <section className="relative overflow-hidden rounded-3xl bg-hero p-5 text-hero-foreground">
-            <div
-              aria-hidden
-              className="absolute -right-8 -bottom-10 size-36 rounded-full bg-glow/20 blur-2xl"
-            />
-            <Chip tone="gold" className="mb-3">
-              <SparklesIcon className="size-3.5" />
-              Consejo
-            </Chip>
-            <p className="relative font-serif text-[19px] leading-snug italic">
-              {tip.text}
-            </p>
-            {tip.go ? (
-              <button
-                type="button"
-                onClick={() => onGo(tip.go!)}
-                className="relative mt-3 inline-flex items-center gap-1 text-sm font-medium text-glow"
-              >
-                {tip.cta}
-                <ChevronRightIcon className="size-4" />
+      <div className="stagger grid min-w-0 grid-cols-1 gap-5">
+        {pend.length ? (
+          <section>
+            <SectionTitle
+              action={
+                pend.length > 1 ? (
+                  <Button size="sm" variant="secondary" onClick={() => onRegisterAll(pend)}>
+                    Apuntar todos
+                  </Button>
+                ) : null
+              }
+            >
+              Próximos pagos
+            </SectionTitle>
+            <ul className="grid grid-cols-1 gap-2.5">
+              {pend.slice(0, 4).map((r) => (
+                <li key={r.id} className="surface rounded-[22px]">
+                  <ListRow
+                    icon={<CatIcon id={r.cat} income={r.t === "i"} />}
+                    title={r.n}
+                    badge={<DueBadge dia={r.dia} today={dayN} />}
+                    sub={`${cm[r.cat]?.n || "Fijo"} · día ${r.dia}`}
+                    amount={(r.t === "i" ? "+" : MINUS) + eur(r.c)}
+                    amountClass={r.t === "i" ? "text-pos" : undefined}
+                    right={
+                      <Button size="icon" variant="secondary" aria-label={`Apuntar ${r.n}`} title="Apuntar" onClick={() => onRegisterRec(r)}>
+                        <CheckIcon strokeWidth={2.4} />
+                      </Button>
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+            {pend.length > 4 ? (
+              <button type="button" onClick={() => onGo("resumen")} className="mt-3 px-1 text-sm font-medium text-primary">
+                Y {pend.length - 4} más en Análisis
               </button>
             ) : null}
           </section>
         ) : null}
-      </div>
 
-      <div className="stagger grid min-w-0 gap-4">
-        {/* Trabajo (solo si trabaja o le interesan las horas) */}
-        {works ? (
-          <Card data-tour="trabajo">
-            <CardContent className="grid gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <Eyebrow>Trabajo · esta semana</Eyebrow>
-                  <p className="mt-1 font-heading text-2xl font-semibold tracking-tight tabular-nums">
-                    {fmtH(wk.min)}{" "}
-                    <span className="text-base font-normal text-muted-foreground">
-                      de {fmtH(target)}
-                    </span>
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant={clockedToday ? "outline" : "default"}
-                  className="rounded-full"
-                  onClick={clockedToday ? () => onGo("trabajo") : onClock}
-                >
-                  <ClockIcon />
-                  {clockedToday ? "Ver" : "Fichar hoy"}
-                </Button>
-              </div>
-              <Meter
-                value={target ? wk.min / target : 0}
-                tone={wk.min > target ? "gold" : "primary"}
-                label="Horas de la semana"
-              />
-              <div className="grid grid-cols-3 gap-2 text-sm">
-                <MiniStat k="Días este mes" v={String(mo.days)} />
-                <MiniStat k="Horas mes" v={fmtH(mo.min)} />
-                <MiniStat
-                  k="Extras mes"
-                  v={mo.extra ? fmtMin(mo.extra) : "0 h"}
-                  accent={mo.extra > 0}
-                />
-              </div>
-            </CardContent>
-          </Card>
-        ) : null}
-
-        {/* Hormiga + ahorro */}
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            data-tour="hormiga"
-            onClick={() => onGo("hormiga")}
-            className="grid gap-1 rounded-3xl bg-card/75 p-4 text-left ring-1 ring-foreground/8 backdrop-blur-xl lg:backdrop-blur-none active:scale-[0.98]"
-          >
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <BugIcon className="size-3.5" /> Gastos hormiga
-            </span>
-            <span className="font-heading text-xl font-semibold tabular-nums">
-              {eur(hs.total)}
-            </span>
-            <span className="text-[11px] text-muted-foreground">
-              {hs.count} este mes · {eur0(hs.year)}/año
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onGo("metas")}
-            className="grid gap-1 rounded-3xl bg-card/75 p-4 text-left ring-1 ring-foreground/8 backdrop-blur-xl lg:backdrop-blur-none active:scale-[0.98]"
-          >
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <PiggyBankIcon className="size-3.5" /> Ahorrado
-            </span>
-            <span className="font-heading text-xl font-semibold tabular-nums">
-              {eur(saved)}
-            </span>
-            <span className="text-[11px] text-muted-foreground">
-              {data.goals.length} {data.goals.length === 1 ? "meta" : "metas"}
-            </span>
-          </button>
-        </div>
-
-        {pend.length ? (
-          <Card>
-            <CardContent className="grid gap-2">
-              <div className="flex items-center justify-between gap-2">
-                <Eyebrow>Fijos pendientes este mes</Eyebrow>
-                <Button
-                  size="sm"
-                  variant="link"
-                  className="h-auto p-0"
-                  onClick={() => onRegisterAll(pend)}
-                >
-                  Apuntar todos
-                </Button>
-              </div>
-              <ul className="divide-y">
-                {pend.slice(0, 4).map((r) => (
-                  <li key={r.id} className="flex items-center gap-3 py-2">
-                    <CatIcon
-                      id={r.cat}
-                      income={r.t === "i"}
-                      className="size-9 rounded-xl"
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">
-                        {r.n}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        día {r.dia}
-                      </span>
-                    </span>
-                    <span className="font-heading text-sm font-semibold">
-                      {r.t === "i" ? "+" : MINUS}
-                      {eur(r.c)}
-                    </span>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="rounded-full"
-                      onClick={() => onRegisterRec(r)}
-                    >
-                      Apuntar
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        ) : null}
-
-        {/* Actividad reciente */}
-        <div>
+        <section>
           <SectionTitle
             action={
-              <Button
-                variant="link"
-                size="sm"
-                className="h-auto p-0"
-                onClick={() => onGo("movimientos")}
-              >
-                Ver todo <ChevronRightIcon />
-              </Button>
+              txs.length ? (
+                <Button size="sm" variant="secondary" onClick={() => onGo("movimientos")}>
+                  Ver todo <ChevronRightIcon />
+                </Button>
+              ) : null
             }
           >
-            Actividad reciente
+            Últimos movimientos
           </SectionTitle>
-          <Card className="gap-0 py-1">
-            {txs.length ? (
-              <ul className="divide-y">
-                {txs.slice(0, 6).map((t) => (
-                  <li key={t.id}>
-                    <button
-                      type="button"
-                      onClick={() => onOpenTx(t)}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50"
-                    >
-                      <CatIcon id={t.cat} income={t.t === "i"} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium">
-                          {t.n || cm[t.cat]?.n || "Movimiento"}
-                        </span>
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {cm[t.cat]?.n} · {relDay(t.d, today)}
-                        </span>
-                      </span>
-                      <span
-                        className={cn(
-                          "font-heading font-semibold whitespace-nowrap tabular-nums",
-                          t.t === "i" && "text-pos"
-                        )}
-                      >
-                        {t.t === "i" ? "+" : MINUS}
-                        {eur(t.c)}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="grid justify-items-center gap-3 px-6 py-8 text-center">
-                <p className="text-sm text-muted-foreground">
-                  {demo
-                    ? ""
-                    : "Aún no hay nada apuntado este mes. Empieza por tu nómina o tu último café."}
-                </p>
-                <Button onClick={() => onNewTx("g")} className="rounded-full">
-                  Añadir movimiento
-                </Button>
-              </div>
-            )}
-          </Card>
-        </div>
+          {txs.length ? (
+            <ul className="grid grid-cols-1 gap-2.5">
+              {txs.slice(0, 5).map((t) => (
+                <li key={t.id} className="surface overflow-hidden rounded-[22px]">
+                  <ListRow
+                    onClick={() => onOpenTx(t)}
+                    icon={<CatIcon id={t.cat} income={t.t === "i"} />}
+                    title={t.n || cm[t.cat]?.n || "Movimiento"}
+                    sub={`${cap(relDay(t.d, today))} · ${cm[t.cat]?.n || "Sin categoría"}`}
+                    amount={(t.t === "i" ? "+" : MINUS) + eur(t.c)}
+                    amountClass={t.t === "i" ? "text-pos" : undefined}
+                    className="pr-4"
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="surface grid justify-items-center gap-3 rounded-[26px] px-6 py-8 text-center">
+              <p className="text-sm text-muted-foreground">
+                {demo ? "" : "Aún no hay nada apuntado este mes. Empieza por tu nómina o tu último café."}
+              </p>
+              <Button onClick={() => onNewTx("g")}>Añadir movimiento</Button>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   )
 }
 
-function MiniStat({
-  k,
-  v,
-  accent,
+function ActionTile({ label, Icon, tone, onClick }: { label: string; Icon: LucideIcon; tone: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="surface grid justify-items-center gap-2 rounded-[22px] px-1 py-3.5 text-[13px] font-semibold transition-transform active:scale-[0.96]"
+    >
+      <span className={cn("grid size-10 place-items-center rounded-full", tone)}>
+        <Icon className="size-5" strokeWidth={2.1} />
+      </span>
+      {label}
+    </button>
+  )
+}
+
+function TileButton({
+  Icon,
+  label,
+  value,
+  sub,
+  meter,
+  tour,
+  onClick,
 }: {
-  k: string
-  v: string
-  accent?: boolean
+  Icon: LucideIcon
+  label: string
+  value: string
+  sub: string
+  meter?: number
+  tour?: string
+  onClick: () => void
 }) {
   return (
-    <div className="grid gap-0.5 rounded-xl bg-muted/70 px-2.5 py-2">
-      <span className="text-[11px] text-muted-foreground">{k}</span>
-      <span
-        className={cn(
-          "font-heading font-semibold tabular-nums",
-          accent && "text-out"
-        )}
-      >
-        {v}
+    <button
+      type="button"
+      data-tour={tour}
+      onClick={onClick}
+      className="surface grid min-w-0 content-start gap-1 rounded-[22px] p-4 text-left transition-transform active:scale-[0.98]"
+    >
+      <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <Icon className="size-4 shrink-0" strokeWidth={1.9} /> {label}
       </span>
-    </div>
+      <Money text={value} className="font-heading text-2xl font-bold tracking-tight" />
+      {meter != null ? <Meter value={meter} tone={meter >= 1 ? "good" : "primary"} label={label} className="my-1 h-1.5" /> : null}
+      <span className="text-xs text-muted-foreground">{sub}</span>
+    </button>
+  )
+}
+
+/** Cuánto falta para un pago fijo del mes. */
+function DueBadge({ dia, today }: { dia: number; today: number }) {
+  const n = dia - today
+  return (
+    <span className="shrink-0 rounded-full bg-gold-soft px-2 py-0.5 text-[10.5px] font-bold text-gold-ink">
+      {n === 0 ? "Hoy" : n < 0 ? "Pendiente" : n === 1 ? "Mañana" : `${n} días`}
+    </span>
   )
 }
 
@@ -678,51 +469,4 @@ function relDay(d: string, today: string) {
   if (d === addDays(today, -1)) return "ayer"
   const [, m, dd] = d.split("-").map(Number)
   return `${dd}/${pad(m)}`
-}
-
-function buildTip({
-  hs,
-  st,
-  vsPrev,
-  mo,
-  perHour,
-  rate,
-}: {
-  hs: ReturnType<typeof hormigaStats>
-  st: ReturnType<typeof monthStats>
-  vsPrev: number | null
-  mo: ReturnType<typeof summarize>
-  perHour: number
-  rate: number | null
-}): { text: string; go?: HomeGo; cta?: string } | null {
-  if (hs.total > 0 && hs.year > 0) {
-    const hours = perHour ? hs.total / perHour : 0
-    return {
-      text:
-        hours >= 1
-          ? `Tus gastos hormiga de este mes equivalen a ${hours.toLocaleString("es-ES", { maximumFractionDigits: 1 })} horas de trabajo. Al año serían unos ${eur0(hs.year)}.`
-          : `Llevas ${eur(hs.total)} en gastos hormiga este mes. A este ritmo, al año serían unos ${eur0(hs.year)}.`,
-      go: "hormiga",
-      cta: "Ver en qué se van",
-    }
-  }
-  if (vsPrev != null && vsPrev < -0.05)
-    return {
-      text: `Vas gastando un ${pct(-vsPrev)} menos que el mes pasado a estas alturas. Buen ritmo.`,
-      go: "resumen",
-      cta: "Ver análisis",
-    }
-  if (rate != null && st.inc > 0 && rate < 0.2)
-    return {
-      text: "Intenta apartar al menos el 20 % de lo que entra. Empieza con una meta pequeña y automática.",
-      go: "metas",
-      cta: "Crear una meta",
-    }
-  if (mo.extra > 0)
-    return {
-      text: `Llevas ${fmtMin(mo.extra)} extra este mes. Comprueba que aparecen en tu próxima nómina.`,
-      go: "trabajo",
-      cta: "Ver jornadas",
-    }
-  return null
 }

@@ -4,9 +4,9 @@ import { BellIcon, BellOffIcon, BellRingIcon, ShareIcon, SquarePlusIcon } from "
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 import { Spinner } from "@/components/ui/skeleton"
 import { Eyebrow } from "@/components/finanzas/kit"
 import type { Reminders } from "@/hooks/use-reminders"
@@ -58,27 +58,26 @@ export function RemindersCard({ r }: { r: Reminders }) {
         ) : r.support === "dev" ? (
           <p className="rounded-2xl bg-muted/70 p-3 text-sm">Las notificaciones funcionan en la app publicada (moneycare-five.vercel.app), no en modo desarrollo.</p>
         ) : !r.on ? (
-          <Button className="h-11 rounded-2xl" disabled={r.busy} onClick={() => void r.enable()}>
+          <Button className="h-11" disabled={r.busy} onClick={() => void r.enable()}>
             {r.busy ? <Spinner /> : <BellRingIcon />} Activar recordatorios
           </Button>
         ) : (
           <>
-            <ul className="grid gap-2.5">
+            <ul className="grid gap-4">
               {OPTIONS.map((o) => (
                 <li key={o.k} className="grid gap-1.5">
-                  <Label className="flex items-start gap-2.5 font-normal">
-                    <Checkbox
-                      checked={!!r.prefs[o.k]}
-                      onCheckedChange={(v) => r.update({ [o.k]: !!v } as Partial<ReminderPrefs>)}
-                      className="mt-0.5"
-                    />
+                  <Label className="flex items-center justify-between gap-4 font-normal">
                     <span className="grid">
                       <span className="font-medium">{o.l}</span>
                       <span className="text-xs text-muted-foreground">{o.d}</span>
                     </span>
+                    <Switch
+                      checked={!!r.prefs[o.k]}
+                      onCheckedChange={(v) => r.update({ [o.k]: v } as Partial<ReminderPrefs>)}
+                    />
                   </Label>
                   {o.k === "diario" && r.prefs.diario ? (
-                    <div className="ml-7 flex items-center gap-2 text-sm">
+                    <div className="flex items-center gap-2 text-sm">
                       <span className="text-muted-foreground">A las</span>
                       <Input
                         type="time"

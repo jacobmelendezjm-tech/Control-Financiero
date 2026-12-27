@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { Button } from "@/components/ui/button"
+import { Segmented } from "@/components/finanzas/kit"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
@@ -36,27 +37,15 @@ import { cn } from "@/lib/utils"
 /* ---------- piezas comunes ---------- */
 export function TypeSwitch({ value, onChange }: { value: TxType; onChange: (t: TxType) => void }) {
   return (
-    <div role="group" aria-label="Tipo" className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
-      {(
-        [
-          ["g", "Gasto"],
-          ["i", "Ingreso"],
-        ] as const
-      ).map(([v, l]) => (
-        <button
-          key={v}
-          type="button"
-          aria-pressed={value === v}
-          onClick={() => onChange(v)}
-          className={cn(
-            "h-9 rounded-md text-sm font-medium text-muted-foreground transition-colors",
-            value === v && "bg-background text-foreground shadow-sm"
-          )}
-        >
-          {l}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      label="Tipo"
+      value={value}
+      onChange={onChange}
+      options={[
+        ["g", "Gasto"],
+        ["i", "Ingreso"],
+      ]}
+    />
   )
 }
 
@@ -111,7 +100,7 @@ export function Shell({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent data-lenis-prevent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-lg">{title}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>
         {children}
@@ -122,13 +111,15 @@ export function Shell({
 
 export function Actions({ onCancel, del }: { onCancel: () => void; del?: () => void }) {
   return (
-    <DialogFooter className="sm:justify-between">
-      {del ? <DeleteButton onConfirm={del} /> : <span />}
-      <div className="flex flex-col-reverse gap-2 sm:flex-row">
-        <Button type="button" variant="outline" onClick={onCancel}>
+    <DialogFooter className="sm:flex-col-reverse">
+      {del ? <DeleteButton onConfirm={del} /> : null}
+      <div className="grid grid-cols-2 gap-2">
+        <Button type="button" size="lg" variant="outline" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button type="submit">Guardar</Button>
+        <Button type="submit" size="lg">
+          Guardar
+        </Button>
       </div>
     </DialogFooter>
   )
@@ -221,9 +212,9 @@ export function TxDialog({
               placeholder="0,00"
               value={amt}
               onChange={(e) => setAmt(e.target.value)}
-              className="h-14 font-mono text-2xl font-semibold md:text-2xl"
+              className="h-16 text-3xl font-bold tracking-tight md:text-3xl"
             />
-            <span className="font-mono text-xl text-muted-foreground" aria-hidden>
+            <span className="text-xl text-muted-foreground" aria-hidden>
               {sim()}
             </span>
           </div>
@@ -308,7 +299,7 @@ function HormigaToggle({
 }) {
   const on = value ?? auto
   return (
-    <div className="flex items-start gap-2.5 rounded-xl bg-muted/70 px-3 py-2.5">
+    <div className="flex items-start gap-2.5 rounded-[18px] bg-muted/70 px-3 py-2.5">
       <Checkbox id="tx-h" checked={on} onCheckedChange={(v) => onChange(!!v)} className="mt-0.5" />
       <Label htmlFor="tx-h" className="grid gap-0.5 font-normal">
         <span className="font-medium">Gasto hormiga</span>
@@ -431,7 +422,7 @@ export function AportDialog({
             placeholder="0,00"
             value={amt}
             onChange={(e) => setAmt(e.target.value)}
-            className="h-12 font-mono text-xl md:text-xl"
+            className="h-12 text-xl md:text-xl"
           />
         </Field>
         <FormError msg={err} />
@@ -589,7 +580,7 @@ export function ConfirmDialog({
 export function TextDialog({ open, title, text, onClose }: { open: boolean; title: string; text: string; onClose: () => void }) {
   return (
     <Shell open={open} onClose={onClose} title={title} description="Selecciona el texto y cópialo.">
-      <textarea readOnly rows={10} value={text} className="w-full rounded-lg border bg-muted/40 p-2 font-mono text-xs" />
+      <textarea readOnly rows={10} value={text} className="w-full rounded-lg border bg-muted/40 p-2 text-xs" />
       <DialogFooter>
         <Button onClick={onClose}>Cerrar</Button>
       </DialogFooter>
@@ -618,7 +609,7 @@ export function NativeSelect({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30",
+        "h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm",
         className
       )}
       {...rest}

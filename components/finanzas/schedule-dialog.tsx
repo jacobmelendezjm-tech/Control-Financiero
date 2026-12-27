@@ -359,7 +359,7 @@ export function WeekPlanDialog({
                       setDay(j, null)
                       setCustom(null)
                     }}
-                    className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm ring-1 ring-foreground/10", !d && "bg-muted font-semibold ring-foreground/30")}
+                    className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm ring-1 ring-border", !d && "bg-muted font-semibold ring-foreground/30")}
                   >
                     Libre
                   </button>
@@ -372,7 +372,7 @@ export function WeekPlanDialog({
                         setCustom(null)
                       }}
                       className={cn(
-                        "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium tabular-nums ring-1 ring-foreground/10",
+                        "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium tabular-nums ring-1 ring-border",
                         same(d, p) && "bg-primary text-primary-foreground ring-primary"
                       )}
                     >

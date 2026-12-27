@@ -5,8 +5,8 @@ import { CalendarRangeIcon, ClockIcon, FileTextIcon, PlusIcon, Settings2Icon, Wa
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Chip, OrbitDeco, Eyebrow, Meter, MiniBars, SectionTitle, Stat, WEEKDAYS } from "@/components/finanzas/kit"
-import { eur, eur0, moneda, monthLabel, monthShort, pct, retenciones, todayStr, type FinanceData, type Payslip, type Shift } from "@/lib/finance"
+import { Chip, HeroCard, Eyebrow, ListRow, Meter, MiniBars, SectionTitle, Segmented, Stat, WEEKDAYS } from "@/components/finanzas/kit"
+import { cap, eur, eur0, moneda, monthLabel, monthShort, pct, retenciones, todayStr, type FinanceData, type Payslip, type Shift } from "@/lib/finance"
 import {
   DAY_NAMES,
   KIND_LABEL,
@@ -33,9 +33,9 @@ import type { WorkCfg } from "@/lib/finance"
 
 type ToneKind = "libre" | "trabajo" | "cubre" | "baja" | "none"
 const TONE_CLASS: Record<ToneKind, { solid: string; soft: string }> = {
-  libre: { solid: "bg-good text-white", soft: "bg-good/15 text-foreground ring-1 ring-good/35" },
-  trabajo: { solid: "bg-bad text-white", soft: "bg-bad/12 text-foreground ring-1 ring-bad/35" },
-  cubre: { solid: "bg-gold text-[#1f2b2d]", soft: "bg-gold/25 text-foreground ring-1 ring-gold/60" },
+  libre: { solid: "bg-good text-white dark:text-black", soft: "bg-good/15 text-foreground ring-1 ring-good/35" },
+  trabajo: { solid: "bg-bad text-white dark:text-black", soft: "bg-bad/12 text-foreground ring-1 ring-bad/35" },
+  cubre: { solid: "bg-gold text-black", soft: "bg-gold/25 text-foreground ring-1 ring-gold/60" },
   baja: { solid: "bg-muted-foreground/35 text-foreground", soft: "bg-muted text-muted-foreground" },
   none: { solid: "bg-muted/60 text-muted-foreground", soft: "bg-muted/60 text-muted-foreground" },
 }
@@ -94,7 +94,7 @@ function WeekStrip({
               onClick={() => onDay(d)}
               aria-label={`${WEEKDAYS[i]} ${+d.slice(8)}: ${done ? "fichado" : p ? shiftLabel(p) : "libre"}`}
               className={cn(
-                "grid min-h-16 content-start justify-items-center gap-0.5 rounded-xl px-0.5 py-1.5 transition-colors active:scale-95",
+                "grid min-h-16 content-start justify-items-center gap-0.5 rounded-[16px] px-0.5 py-1.5 transition-colors active:scale-95",
                 TONE_CLASS[tone.kind][tone.solid ? "solid" : "soft"],
                 d === today && "outline-2 outline-offset-1 outline-foreground"
               )}
@@ -148,30 +148,17 @@ export function WorkView({
   onEditPayslip: (p: Payslip) => void
 }) {
   return (
-    <div className="view-in grid gap-4">
-      <div role="tablist" aria-label="Trabajo" className="grid grid-cols-2 gap-1 rounded-2xl bg-card p-1 ring-1 ring-foreground/8">
-        {(
-          [
-            ["jornadas", "Jornadas", ClockIcon],
-            ["nominas", "Nóminas", FileTextIcon],
-          ] as const
-        ).map(([v, l, Icon]) => (
-          <button
-            key={v}
-            role="tab"
-            type="button"
-            aria-selected={tab === v}
-            onClick={() => onTab(v)}
-            className={cn(
-              "flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-muted-foreground transition-colors",
-              tab === v && "bg-hero text-hero-foreground shadow-sm"
-            )}
-          >
-            <Icon className="size-4" />
-            {l}
-          </button>
-        ))}
-      </div>
+    <div className="view-in grid grid-cols-1 gap-4">
+      <Segmented
+        label="Trabajo"
+        value={tab}
+        onChange={onTab}
+        options={[
+          ["jornadas", "Jornadas"],
+          ["nominas", "Nóminas"],
+        ]}
+        className="surface-solid lg:max-w-xs [&_[aria-pressed=true]]:bg-secondary [&_[aria-pressed=true]]:text-secondary-foreground [&_[aria-pressed=true]]:shadow-none"
+      />
       {tab === "jornadas" ? (
         <Jornadas data={data} month={month} onDay={onDay} onClock={onClock} onCfg={onCfg} onSchedule={onSchedule} onWeekPlan={onWeekPlan} onFill={onFill} />
       ) : (
@@ -224,38 +211,27 @@ function Jornadas({
           : `Fichar hoy · ${cfg.ini}–${cfg.fin}`
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
-      <div className="grid min-w-0 gap-4">
-        <section className="bg-hero-gradient relative overflow-hidden rounded-[28px] p-5 text-hero-foreground">
-          <OrbitDeco />
-          <p className="relative text-[11px] font-semibold tracking-[0.16em] text-hero-foreground/70 uppercase">
-            Horas en {monthLabel(month)}
-          </p>
-          <p className="relative mt-1 font-heading text-5xl font-semibold tracking-tight tabular-nums">{fmtH(sum.min)}</p>
-          <div className="relative mt-3 flex flex-wrap gap-2">
-            <Chip tone="glass">{sum.days} días trabajados</Chip>
-            <Chip tone={sum.extra ? "gold" : "glass"}>{sum.extra ? `${fmtMin(sum.extra)} extra` : "Sin extras"}</Chip>
-            {sum.vacaciones ? <Chip tone="glass">{sum.vacaciones} de vacaciones</Chip> : null}
-          </div>
-          <div className="relative mt-5 grid grid-cols-[1fr_auto] gap-2.5">
-            <Button
-              onClick={clockedToday ? () => onDay(today, null) : onClock}
-              className="h-12 rounded-2xl bg-gold text-[15px] font-semibold text-[#1f2b2d] hover:bg-gold/90"
-            >
-              {clockedToday ? <PlusIcon className="size-5" /> : <ClockIcon className="size-5" />}
-              {clockLabel}
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label="Configurar jornada"
-              onClick={onCfg}
-              className="size-12 rounded-2xl border-white/25 bg-white/8 text-white hover:bg-white/15 hover:text-white dark:border-white/25 dark:bg-white/8"
-            >
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
+      <div className="grid min-w-0 grid-cols-1 gap-4">
+        <HeroCard
+          label="Horas del mes"
+          amount={fmtH(sum.min)}
+          action={
+            <Button variant="secondary" size="icon" aria-label="Configurar jornada" onClick={onCfg}>
               <Settings2Icon />
             </Button>
+          }
+        >
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Chip>{sum.days} días</Chip>
+            <Chip tone={sum.extra ? "gold" : "neutral"}>{sum.extra ? `${fmtMin(sum.extra)} extra` : "Sin extras"}</Chip>
+            {sum.vacaciones ? <Chip>{sum.vacaciones} de vacaciones</Chip> : null}
           </div>
-        </section>
+          <Button size="lg" onClick={clockedToday ? () => onDay(today, null) : onClock} className="mt-5 w-full">
+            {clockedToday ? <PlusIcon className="size-5" /> : <ClockIcon className="size-5" />}
+            {clockLabel}
+          </Button>
+        </HeroCard>
 
         <WeekStrip cfg={cfg} map={map} today={today} onEdit={onWeekPlan} onRotate={onSchedule} onDay={(d) => onDay(d, null)} />
 
@@ -321,7 +297,7 @@ function Jornadas({
                     aria-label={label}
                     onClick={() => onDay(d, t?.shifts[0] || null)}
                     className={cn(
-                      "relative grid aspect-square min-h-11 content-center justify-items-center rounded-xl text-sm transition-transform active:scale-95 sm:aspect-auto sm:h-14",
+                      "relative grid aspect-square min-h-11 content-center justify-items-center rounded-[14px] text-sm transition-transform active:scale-95 sm:aspect-auto sm:h-14",
                       TONE_CLASS[tone.kind][tone.solid ? "solid" : "soft"],
                       d === today && "outline-2 outline-offset-1 outline-foreground"
                     )}
@@ -331,7 +307,7 @@ function Jornadas({
                       {t ? (t.min ? fmtH(t.min).replace(" h", "h") : KIND_LABEL[t.kinds[0]].slice(0, 3)) : plan ? fmtH(planMinutes(plan)).replace(" h", "h") : ""}
                     </span>
                     {note ? <i aria-hidden className="absolute top-1 left-1 size-1.5 rounded-full bg-current opacity-70" /> : null}
-                    {t?.extra ? <span aria-hidden className="absolute top-0 right-1 text-[10px] font-bold leading-none">+</span> : null}
+                    {t?.extra ? <span aria-hidden className="absolute top-0.5 right-1.5 text-[10px] font-bold leading-none">+</span> : null}
                   </button>
                 )
               })}
@@ -341,7 +317,7 @@ function Jornadas({
                 Toca un día para cambiarlo o añadir una nota. Color intenso: ya fichado.
               </p>
               {hasAny ? (
-                <Button size="sm" variant="outline" className="rounded-full" onClick={onFill}>
+                <Button size="sm" variant="outline" onClick={onFill}>
                   <WandSparklesIcon /> Rellenar con mi horario
                 </Button>
               ) : null}
@@ -350,7 +326,7 @@ function Jornadas({
         </Card>
       </div>
 
-      <div className="grid min-w-0 gap-4">
+      <div className="grid min-w-0 grid-cols-1 gap-4">
         <div>
           <SectionTitle>Por semanas</SectionTitle>
           <Card className="py-1">
@@ -363,7 +339,7 @@ function Jornadas({
                       <span className="text-sm font-medium">
                         {+w.start.slice(8)} {monthShort(w.start.slice(0, 7))} – {+w.end.slice(8)} {monthShort(w.end.slice(0, 7))}
                         {w.planned ? (
-                          <span className="ml-2 rounded-full bg-gold/25 px-2 py-0.5 text-[11px] font-semibold">Planificada</span>
+                          <span className="ml-2 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold-ink">Planificada</span>
                         ) : w.cycle ? (
                           <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold">Semana {w.cycle}</span>
                         ) : null}
@@ -372,10 +348,10 @@ function Jornadas({
                         {fmtH(w.sum.min)} <span className="font-normal text-muted-foreground">/ {fmtH(w.target)}</span>
                       </span>
                     </div>
-                    <Meter value={r} tone={w.sum.min > w.target ? "gold" : "primary"} label={`Semana del ${w.start}`} />
+                    <Meter value={r} label={`Semana del ${w.start}`} />
                     <div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                       <span>{w.sum.days} días</span>
-                      {w.sum.extra ? <span className="font-medium text-out">{fmtMin(w.sum.extra)} extra</span> : null}
+                      {w.sum.extra ? <span className="font-medium text-gold-ink">{fmtMin(w.sum.extra)} extra</span> : null}
                       {w.sum.min > w.target ? <span>{fmtMin(w.sum.min - w.target)} por encima de {hasAny ? "tu horario" : "tu jornada"}</span> : null}
                       {w.end >= today ? (
                         <button type="button" className="ml-auto font-medium text-primary underline-offset-2 hover:underline" onClick={() => onWeekPlan(w.start)}>
@@ -394,7 +370,7 @@ function Jornadas({
           <CardContent className="grid gap-3 text-sm">
             <div className="flex items-center justify-between gap-2">
               <Eyebrow>Mi horario</Eyebrow>
-              <Button size="sm" variant={hasSchedule ? "outline" : "default"} className="rounded-full" onClick={onSchedule}>
+              <Button size="sm" variant={hasSchedule ? "outline" : "default"} onClick={onSchedule}>
                 <CalendarRangeIcon /> {hasSchedule ? "Editar" : "Configurar"}
               </Button>
             </div>
@@ -411,7 +387,7 @@ function Jornadas({
                     <div className="flex flex-wrap gap-1.5">
                       {wk.map((p, j) =>
                         p ? (
-                          <span key={j} className="rounded-lg bg-primary/10 px-2 py-1 text-xs">
+                          <span key={j} className="rounded-full bg-secondary px-3 py-1 text-xs">
                             <b>{DAY_NAMES[j].slice(0, 3)}</b> {p.ini}–{p.fin}
                           </span>
                         ) : null
@@ -435,7 +411,7 @@ function Jornadas({
                       key={k}
                       type="button"
                       onClick={() => onWeekPlan(k)}
-                      className="rounded-lg bg-gold/20 px-2 py-1 text-xs font-medium hover:bg-gold/30"
+                      className="rounded-full bg-gold-soft px-3 py-1 text-xs font-medium text-gold-ink"
                     >
                       {+k.slice(8)} {monthShort(k.slice(0, 7))} · {fmtH(cycleWeekMinutes(cfg.weekPlans![k]))}
                     </button>
@@ -454,7 +430,7 @@ function Jornadas({
                 {cfg.turnos?.length ? (
                   <div className="flex flex-wrap gap-1.5">
                     {cfg.turnos.map((t) => (
-                      <span key={t.n + t.ini} className="rounded-lg bg-primary/10 px-2 py-1 text-xs">
+                      <span key={t.n + t.ini} className="rounded-full bg-secondary px-3 py-1 text-xs">
                         <b>{t.n}</b> {t.ini}–{t.fin}
                       </span>
                     ))}
@@ -476,7 +452,7 @@ function Jornadas({
                 ? `Hora normal ${eur(cfg.precioHora)} · hora extra ${eur(cfg.precioExtra || cfg.precioHora)}`
                 : "Añade tu precio por hora para estimar lo que deberías cobrar."}
             </p>
-            <Button variant="outline" size="sm" className="justify-self-start rounded-full" onClick={onCfg}>
+            <Button variant="outline" size="sm" className="justify-self-start" onClick={onCfg}>
               <Settings2Icon /> Cambiar
             </Button>
           </CardContent>
@@ -504,21 +480,22 @@ function Nominas({
   const latest = sorted[0]
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-      <div className="grid min-w-0 gap-4">
-        <section className="bg-hero-gradient relative overflow-hidden rounded-[28px] p-5 text-hero-foreground">
-          <OrbitDeco />
-          <p className="relative text-[11px] font-semibold tracking-[0.16em] text-hero-foreground/70 uppercase">Neto cobrado en {year}</p>
-          <p className="relative mt-1 font-heading text-5xl font-semibold tracking-tight tabular-nums">{eur0(y.neto)}</p>
-          <div className="relative mt-3 flex flex-wrap gap-2">
-            <Chip tone="glass">{y.list.length} nóminas</Chip>
-            {y.list.length ? <Chip tone="glass">media {eur0(y.avgNeto)}</Chip> : null}
-            {y.irpfRate != null ? <Chip tone="gold">{retenciones().ret} {pct(y.irpfRate)}</Chip> : null}
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+      <div className="grid min-w-0 grid-cols-1 gap-4">
+        <HeroCard label={`Neto cobrado en ${year}`} amount={eur0(y.neto)}>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Chip>{y.list.length} nóminas</Chip>
+            {y.list.length ? <Chip>Media {eur0(y.avgNeto)}</Chip> : null}
+            {y.irpfRate != null ? (
+              <Chip tone="gold">
+                {retenciones().ret} {pct(y.irpfRate)}
+              </Chip>
+            ) : null}
           </div>
-          <Button onClick={onNew} className="relative mt-5 h-12 w-full rounded-2xl bg-gold text-[15px] font-semibold text-[#1f2b2d] hover:bg-gold/90">
+          <Button size="lg" onClick={onNew} className="mt-5 w-full">
             <PlusIcon className="size-5" /> Añadir nómina
           </Button>
-        </section>
+        </HeroCard>
 
         <div className="grid grid-cols-2 gap-3">
           <Stat label="Bruto del año" value={eur0(y.bruto)} />
@@ -557,7 +534,7 @@ function Nominas({
                 }}
               />
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <i className="size-2 rounded-full bg-gold" aria-hidden /> Última nómina. Tu neto cambia sobre todo por las horas
+                <i className="size-2 shrink-0 rounded-full bg-hero" aria-hidden /> Última nómina. Tu neto cambia sobre todo por las horas
                 extra y por la retención de {retenciones().ret}.
               </p>
             </CardContent>
@@ -565,7 +542,7 @@ function Nominas({
         ) : null}
       </div>
 
-      <div className="grid min-w-0 gap-4">
+      <div className="grid min-w-0 grid-cols-1 gap-4">
         <div>
           <SectionTitle>Historial</SectionTitle>
           <Card className="py-1">
@@ -573,24 +550,23 @@ function Nominas({
               <ul className="divide-y">
                 {sorted.map((p) => (
                   <li key={p.id}>
-                    <button
-                      type="button"
+                    <ListRow
                       onClick={() => onEdit(p)}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50"
-                    >
-                      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-in/12 text-in">
-                        <FileTextIcon className="size-5" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-medium first-letter:uppercase">{monthLabel(p.m)}</span>
-                        <span className="block text-xs text-muted-foreground">
-                          Bruto {eur(p.bruto)}
-                          {p.bruto && p.irpf ? ` · ${retenciones().ret} ${pct(p.irpf / p.bruto)}` : ""}
-                          {p.extras ? ` · extras ${eur(p.extras)}` : ""}
+                      icon={
+                        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-pos/12 text-pos">
+                          <FileTextIcon className="size-5" strokeWidth={1.9} />
                         </span>
-                      </span>
-                      <span className="font-heading font-semibold text-pos tabular-nums">+{eur(p.neto)}</span>
-                    </button>
+                      }
+                      title={cap(monthLabel(p.m))}
+                      sub={
+                        `Bruto ${eur(p.bruto)}` +
+                        (p.bruto && p.irpf ? ` · ${retenciones().ret} ${pct(p.irpf / p.bruto)}` : "") +
+                        (p.extras ? ` · extras ${eur(p.extras)}` : "")
+                      }
+                      amount={"+" + eur(p.neto)}
+                      amountClass="text-pos"
+                      className="px-4"
+                    />
                   </li>
                 ))}
               </ul>
@@ -599,7 +575,7 @@ function Nominas({
                 <p className="text-sm text-muted-foreground">
                   Apunta tus nóminas para ver cuánto te retienen de {retenciones().ret} y cómo cambia tu sueldo cada mes.
                 </p>
-                <Button onClick={onNew} className="rounded-full">
+                <Button onClick={onNew}>
                   Añadir nómina
                 </Button>
               </div>

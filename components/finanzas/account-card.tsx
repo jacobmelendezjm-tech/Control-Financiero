@@ -238,16 +238,11 @@ export function AccountCard({ cloud }: { cloud: Cloud }) {
 }
 
 /**
- * Entrar con el correo: se envía un código y se escribe (o se pega).
+ * Lógica para entrar con el correo: se envía un código y se escribe (o se pega).
  * Si la app se recargó mientras se copiaba el código, retoma en «escribe el código».
+ * La comparten la tarjeta de «Tu cuenta» y la pantalla de entrada.
  */
-export function LoginForm({
-  cloud,
-  onDone,
-}: {
-  cloud: Cloud
-  onDone?: () => void
-}) {
+export function useLoginForm(cloud: Cloud, onDone?: () => void) {
   const [pending] = React.useState(() => readPendingLogin())
   const [email, setEmail] = React.useState(() => pending || "")
   const [code, setCode] = React.useState("")
@@ -286,6 +281,46 @@ export function LoginForm({
     setStep("email")
     onDone?.()
   }
+  const paste = async () => {
+    const c = await pasteCode()
+    setMsg(
+      c
+        ? ""
+        : "No he podido leer el código. Mantén pulsado el campo y elige «Pegar»."
+    )
+    if (c) setCode(c)
+  }
+  const changeEmail = () => {
+    setStep("email")
+    setCode("")
+    setMsg("")
+    clearPendingLogin()
+  }
+  return {
+    email,
+    setEmail,
+    code,
+    setCode: (v: string) => setCode(v.replace(/\D/g, "")),
+    step,
+    busy,
+    msg,
+    send,
+    verify,
+    paste,
+    changeEmail,
+  }
+}
+
+/** Formulario compacto de la tarjeta de «Tu cuenta». */
+export function LoginForm({
+  cloud,
+  onDone,
+}: {
+  cloud: Cloud
+  onDone?: () => void
+}) {
+  const { email, setEmail, code, setCode, step, busy, msg, send, verify, paste, changeEmail } =
+    useLoginForm(cloud, onDone)
 
   return (
     <div className="grid gap-3">
@@ -330,21 +365,14 @@ export function LoginForm({
               placeholder="Código"
               maxLength={10}
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              onChange={(e) => setCode(e.target.value)}
               className="font-heading text-lg tracking-[0.3em]"
             />
             <Button
               type="button"
               variant="outline"
               className="shrink-0"
-              onClick={async () => {
-                const c = await pasteCode()
-                if (c) setCode(c)
-                else
-                  setMsg(
-                    "No he podido leer el código. Mantén pulsado el campo y elige «Pegar»."
-                  )
-              }}
+              onClick={() => void paste()}
             >
               Pegar
             </Button>
@@ -364,11 +392,7 @@ export function LoginForm({
             <button
               type="button"
               className="text-muted-foreground underline-offset-2 hover:underline"
-              onClick={() => {
-                setStep("email")
-                setMsg("")
-                clearPendingLogin()
-              }}
+              onClick={changeEmail}
             >
               Cambiar de correo
             </button>

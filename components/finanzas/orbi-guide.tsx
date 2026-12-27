@@ -48,7 +48,7 @@ function Bubble({
       {...rest}
       style={style}
       className={cn(
-        "orbi-pop rounded-[22px] bg-card p-4 text-card-foreground shadow-[0_18px_50px_-12px_rgb(8_20_22/0.45)] ring-1 ring-glow/35",
+        "orbi-pop rounded-[22px] bg-card p-4 text-card-foreground shadow-[0_18px_44px_-14px_rgb(20_20_60/0.45)]",
         className
       )}
     >
@@ -56,7 +56,7 @@ function Bubble({
         <span
           aria-hidden
           className={cn(
-            "absolute size-4 rotate-45 bg-card ring-1 ring-glow/35",
+            "absolute size-4 rotate-45 bg-card",
             tail === "top"
               ? "-top-2 [clip-path:polygon(0_0,100%_0,0_100%)]"
               : tail === "left"
@@ -115,7 +115,7 @@ export function OrbiBuddy({
       sessionStorage.setItem("orbe.greet", "1")
     } catch {}
     if (greeted) return
-    const t = setTimeout(() => say(greetingLine(nombre)), 3300)
+    const t = setTimeout(() => say(greetingLine(nombre)), 1900)
     return () => clearTimeout(t)
     // Solo al montar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -136,16 +136,18 @@ export function OrbiBuddy({
   }
 
   if (hidden) return null
+  // En móvil vive en la cabecera, para no tapar nada; en escritorio flota en la esquina.
   return (
-    <div className="pointer-events-none fixed right-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 lg:right-6 lg:bottom-6">
+    <div className="pointer-events-none relative z-40 lg:fixed lg:right-6 lg:bottom-6">
       {line ? <BuddyBubble key={stamp} line={line} onClose={() => setLine(null)} /> : null}
       <button
         type="button"
         onClick={tap}
         aria-label="Orbi, tu asistente. Toca para un consejo"
-        className="pointer-events-auto block w-16 transition-transform active:scale-90"
+        className="surface-solid pointer-events-auto grid size-11 justify-items-center overflow-hidden rounded-full transition-transform active:scale-90 lg:block lg:size-auto lg:overflow-visible lg:bg-transparent lg:shadow-none"
       >
-        <Orbi mood={line?.mood || "idle"} className="w-16 drop-shadow-[0_10px_16px_rgb(13_138_158/0.35)]" />
+        <Orbi mood={line?.mood || "idle"} float={false} className="mt-1.5 w-10 lg:hidden" />
+        <Orbi mood={line?.mood || "idle"} className="hidden w-14 lg:block" />
       </button>
     </div>
   )
@@ -153,14 +155,15 @@ export function OrbiBuddy({
 
 function BuddyBubble({ line, onClose }: { line: OrbiLine; onClose: () => void }) {
   const { shown, done, finish } = useTypewriter(line.text)
+  const desktop = window.matchMedia("(min-width: 1024px)").matches
   return (
     <Bubble
-      tail="bottom"
-      tailX={232}
+      tail={desktop ? "bottom" : "top"}
+      tailX={desktop ? 242 : 157}
       role="status"
       aria-live="polite"
       onClick={() => (done ? onClose() : finish())}
-      className="pointer-events-auto absolute right-1 bottom-[92px] w-[min(270px,calc(100vw-32px))] cursor-pointer pr-9 text-[14.5px] leading-snug"
+      className="pointer-events-auto absolute top-14 -right-[92px] w-[270px] lg:top-auto lg:right-0 lg:bottom-[86px] cursor-pointer pr-9 text-[14.5px] leading-snug"
     >
       <span className="sr-only">{line.text}</span>
       <span aria-hidden>
@@ -209,25 +212,25 @@ const STEPS: Step[] = [
   {
     target: "saldo",
     title: "Tu saldo, de un vistazo",
-    text: "Aquí está todo tu dinero y cómo vas este mes. La etiqueta dorada te dice si este mes sumas o restas.",
+    text: "Aquí está todo tu dinero. La etiqueta de debajo te dice si este mes sumas o restas.",
     mood: "happy",
   },
   {
     target: "botones",
     title: "Apunta en dos toques",
-    text: "Pulsa Ingreso cuando entre dinero y Gasto cuando salga. Cuanto antes lo apuntes, menos se te olvida.",
+    text: "Pulsa Gasto cuando salga dinero e Ingreso cuando entre. Cuanto antes lo apuntes, menos se te olvida.",
     mood: "idle",
   },
   {
     target: "accesos",
     title: "Atajos rápidos",
-    text: "Ficha tu jornada de hoy con un toque, revisa tus nóminas, caza gastos hormiga o mira tus huchas de ahorro.",
+    text: "Lo que más te interesa, a un toque. Cambian según lo que elijas en tu perfil.",
     mood: "happy",
   },
   {
     target: "gasto7",
     title: "Tu semana en barras",
-    text: "Cada barra es un día. La dorada es el día que más gastaste. Toca una barra para ver el importe exacto.",
+    text: "Toca esta flecha para ver lo que has gastado cada día. La barra más oscura es el día que más gastaste.",
     mood: "think",
   },
   {
@@ -272,7 +275,7 @@ const STEPS: Step[] = [
   },
   {
     title: "¡Todo listo!",
-    text: "Me quedo flotando en la esquina. Tócame cuando quieras un consejo y te celebraré cada logro. ¡A por esos ahorros!",
+    text: "Me quedo por aquí. Tócame cuando quieras un consejo y te celebraré cada logro. ¡A por esos ahorros!",
     mood: "wave",
   },
 ]
@@ -443,17 +446,17 @@ export function OrbiTour({ open, onClose }: { open: boolean; onClose: () => void
       {target && ready ? (
         <div
           aria-hidden
-          className="pointer-events-none fixed rounded-[26px] ring-2 ring-glow/80 transition-all duration-500 ease-out"
+          className="pointer-events-none fixed rounded-[26px] ring-2 ring-white transition-all duration-500 ease-out"
           style={{
             left: target.x,
             top: target.y,
             width: target.w,
             height: target.h,
-            boxShadow: "0 0 0 200vmax rgb(6 14 16 / 0.74), 0 0 30px 4px rgb(18 178 193 / 0.45)",
+            boxShadow: "0 0 0 200vmax rgb(20 20 40 / 0.62)",
           }}
         />
       ) : (
-        <div aria-hidden className="pointer-events-none fixed inset-0 bg-[rgb(6_14_16/0.78)] backdrop-blur-[2px] transition-opacity" />
+        <div aria-hidden className="pointer-events-none fixed inset-0 bg-[rgb(20_20_40/0.66)] backdrop-blur-[2px] transition-opacity" />
       )}
       {/* capa que bloquea toques fuera de la burbuja */}
       <div className="absolute inset-0" onClick={() => (done ? null : finishText())} />
@@ -464,7 +467,7 @@ export function OrbiTour({ open, onClose }: { open: boolean; onClose: () => void
         className="pointer-events-none fixed top-0 left-0 transition-transform duration-700 ease-[cubic-bezier(.34,1.35,.5,1)]"
         style={{ transform: `translate(${ox}px, ${oy}px)`, width: O }}
       >
-        <Orbi mood={step.mood} className="w-full drop-shadow-[0_14px_22px_rgb(18_178_193/0.45)]" />
+        <Orbi mood={step.mood} className="w-full" />
       </div>
 
       {/* burbuja */}

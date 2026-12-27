@@ -38,10 +38,10 @@ import {
   TxDialog,
   type TxSaveResult,
 } from "@/components/finanzas/dialogs"
-import { HomeView } from "@/components/finanzas/home-view"
+import { HomeView, greeting } from "@/components/finanzas/home-view"
 import { HomeSkeleton } from "@/components/finanzas/app-skeleton"
 import { HormigaView } from "@/components/finanzas/hormiga-view"
-import { OrbeWordmark } from "@/components/finanzas/logo"
+import { OrbeMark, OrbeWordmark } from "@/components/finanzas/logo"
 import { MoreView } from "@/components/finanzas/more-view"
 import { SideMenu, type MenuSection } from "@/components/finanzas/side-menu"
 import { CloudBadge } from "@/components/finanzas/cloud-badge"
@@ -49,7 +49,6 @@ import { Onboarding, type OnboardAnswers } from "@/components/finanzas/onboardin
 import { OrbiBuddy, OrbiTour } from "@/components/finanzas/orbi-guide"
 import { Splash } from "@/components/finanzas/splash"
 import { LoginGate } from "@/components/finanzas/login-gate"
-import { SilkShader } from "@/components/silk-shader"
 import { DynamicIsland } from "@/components/dynamic-island"
 import { PayslipDialog, ShiftDialog, WorkCfgDialog, type PayslipSaveResult } from "@/components/finanzas/work-dialogs"
 import { ScheduleDialog, WeekPlanDialog } from "@/components/finanzas/schedule-dialog"
@@ -136,13 +135,12 @@ const TITLES: Record<View, string> = {
   hormiga: "Gastos hormiga",
   trabajo: "Trabajo",
   nominas: "Trabajo",
-  mas: "Cuenta y preferencias",
+  mas: "Tu cuenta",
   ajustes: "Ajustes",
 }
 type Tab = "inicio" | "resumen" | "trabajo" | "movimientos" | "otro"
 const tabOf = (v: View): Tab =>
   v === "inicio" ? "inicio" : v === "resumen" ? "resumen" : v === "trabajo" || v === "nominas" ? "trabajo" : v === "movimientos" ? "movimientos" : "otro"
-const PARENT: Partial<Record<View, View>> = {}
 
 type Sheet =
   | { kind: "tx"; tx: Tx | null; type?: TxType }
@@ -300,7 +298,7 @@ export function FinanzasApp() {
         setObKey((k) => k + 1)
         setOnboard(true)
       } else setTour(true)
-    }, gateSeen.current ? 500 : 2900)
+    }, gateSeen.current ? 500 : 1500)
     return () => clearTimeout(t)
     // Solo una vez, cuando ya están cargados los datos (y tras la pantalla de entrada).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -389,7 +387,7 @@ export function FinanzasApp() {
     if (withTour) startTour()
     else setTimeout(() => orbiSay(a.nombre ? `¡Todo listo, ${a.nombre}! Tócame cuando quieras un consejo.` : "¡Todo listo! Tócame cuando quieras un consejo.", "wave"), 450)
   }
-  /** Ir a una sección de «Cuenta y preferencias». */
+  /** Ir a una sección de «Tu cuenta». */
   const goSection = (s: MenuSection) => {
     if (s === "instalar" && pwa.canInstall) return void pwa.install()
     go("mas")
@@ -958,7 +956,6 @@ export function FinanzasApp() {
   const cloudLoading = !!cloud.user && cloud.status === "syncing" && showingDemo
   const showMonth = MONTH_VIEWS.includes(view)
   const tab = tabOf(view)
-  const parent = PARENT[view]
 
   // Extras apuntados en el mes de la nómina que se va a crear (sugerencia).
   const payslipMonth = sheet?.kind === "payslip" ? sheet.payslip?.m || addMonths(CUR(), -1) : addMonths(CUR(), -1)
@@ -969,11 +966,7 @@ export function FinanzasApp() {
 
   return (
     <>
-      {/* Fondo vivo: shader «Silk» detrás de todo y un velo del color del tema para leer bien. */}
-      <div aria-hidden className="fixed inset-0 -z-10">
-        <SilkShader lite className="absolute inset-0" />
-        <div className="absolute inset-0 bg-background/[0.86] dark:bg-background/[0.8]" />
-      </div>
+      <div aria-hidden className="bg-sky fixed inset-0 -z-10" />
       <Splash />
       {gate ? <LoginGate cloud={cloud} onLocal={continueLocal} /> : null}
       <DynamicIsland busy={!!cloud.user && cloud.status === "syncing"} />
@@ -996,7 +989,6 @@ export function FinanzasApp() {
           cloud={{ enabled: cloud.enabled, signedIn: !!cloud.user, sendCode: cloud.sendCode, verifyCode: cloud.verifyCode }}
         />
       ) : null}
-      {loaded ? <OrbiBuddy view={view} data={D} nombre={real.settings.nombre} hidden={!buddyOn || tour || onboard} /> : null}
       <SideNav view={view} onGo={(v) => go(v)} onAdd={() => loaded && open({ kind: "add" })} />
       <SideMenu
         open={menu}
@@ -1010,33 +1002,43 @@ export function FinanzasApp() {
         onSection={goSection}
       />
       <div className="lg:pl-[260px]">
-      <div className="mx-auto max-w-[1080px] px-4 pb-52 lg:px-8 lg:pb-16">
-        {/* En escritorio, la cabecera es una «isla dinámica»: una píldora oscura flotante y centrada. */}
-        <header className="pt-safe sticky top-0 z-20 -mx-4 mb-3 bg-background/55 px-4 pb-2 backdrop-blur-2xl lg:pointer-events-none lg:mx-0 lg:mb-6 lg:bg-transparent lg:px-0 lg:pt-4 lg:pb-0 lg:backdrop-blur-none">
-          <div className="flex h-11 items-center justify-between gap-3 lg:pointer-events-auto lg:mx-auto lg:h-12 lg:w-[min(520px,100%)] lg:rounded-full lg:bg-black/85 lg:pr-1.5 lg:pl-6 lg:text-white lg:shadow-[0_18px_40px_-12px_rgb(0_0_0/0.55)] lg:ring-1 lg:ring-white/12 lg:backdrop-blur-2xl">
+      <div className="mx-auto max-w-[1080px] px-4 pb-40 lg:px-8 lg:pb-16">
+        <header className="pt-safe sticky top-0 z-20 -mx-4 mb-3 bg-gradient-to-b from-(--sky-1) from-60% to-transparent px-4 pb-4 lg:static lg:mx-0 lg:mb-5 lg:bg-none lg:px-0 lg:pt-7 lg:pb-0">
+          <div className="flex h-12 items-center justify-between gap-3">
             {view === "inicio" ? (
-              <>
-                <OrbeWordmark className="lg:hidden" />
-                <h1 className="hidden font-heading text-lg font-semibold tracking-tight lg:block">Inicio</h1>
-              </>
-            ) : (
-              <div className="flex min-w-0 items-center gap-1">
-                {parent ? (
-                  <Button variant="ghost" size="icon" className="-ml-2 rounded-full lg:hidden" aria-label="Volver" onClick={() => go(parent)}>
-                    <ChevronLeftIcon className="size-5" />
-                  </Button>
-                ) : null}
-                <h1 className="truncate font-heading text-xl font-semibold tracking-tight lg:text-lg">{TITLES[view]}</h1>
+              <div className="flex min-w-0 items-center gap-3">
+                {real.settings.nombre ? (
+                  <button
+                    type="button"
+                    aria-label="Tu cuenta"
+                    onClick={() => goSection("cuenta")}
+                    className="grid size-11 shrink-0 place-items-center rounded-full bg-hero text-lg font-bold text-hero-foreground"
+                  >
+                    {real.settings.nombre.charAt(0).toUpperCase()}
+                  </button>
+                ) : (
+                  <OrbeMark className="size-11 lg:hidden" />
+                )}
+                <h1 className="grid min-w-0 leading-tight">
+                  <span className="text-[13px] text-muted-foreground">{loaded ? greeting() : "Hola"}</span>
+                  <span className="truncate font-serif text-[25px] leading-none text-primary">
+                    {real.settings.nombre || "Tu dinero hoy"}
+                  </span>
+                </h1>
               </div>
+            ) : (
+              <h1 className="min-w-0 truncate font-heading text-[22px] font-bold tracking-tight lg:text-[28px]">{TITLES[view]}</h1>
             )}
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-2">
+              {loaded ? <OrbiBuddy view={view} data={D} nombre={real.settings.nombre} hidden={!buddyOn || tour || onboard} /> : null}
+              {showMonth ? <MonthBar month={month} setMonth={setMonth} className="hidden lg:flex" /> : null}
               {memory ? <span className="rounded-full bg-bad/12 px-2 py-1 text-[11px] font-semibold text-bad">Sin guardar</span> : null}
               {cloud.enabled ? (
                 <button
                   type="button"
                   aria-label="Tu cuenta y la nube"
                   onClick={() => goSection("cuenta")}
-                  className="grid size-10 place-items-center rounded-full hover:bg-muted lg:size-9 lg:hover:bg-white/12"
+                  className="surface-solid grid size-11 place-items-center rounded-full"
                 >
                   <CloudBadge status={cloud.user ? cloud.status : null} />
                 </button>
@@ -1047,15 +1049,15 @@ export function FinanzasApp() {
                 aria-label="Abrir menú"
                 aria-expanded={menu}
                 onClick={() => setMenu(true)}
-                className="grid size-10 place-items-center rounded-full hover:bg-muted lg:hidden"
+                className="surface-solid grid size-11 place-items-center rounded-full lg:hidden"
               >
-                <MenuIcon className="size-6" />
+                <MenuIcon className="size-5" />
               </button>
             </div>
           </div>
         </header>
 
-        {showMonth ? <MonthBar month={month} setMonth={setMonth} /> : null}
+        {showMonth ? <MonthBar month={month} setMonth={setMonth} className="mb-4 lg:hidden" /> : null}
 
         <main id="view" tabIndex={-1} className="outline-none" key={view}>
           {!loaded ? (
@@ -1273,41 +1275,37 @@ export function FinanzasApp() {
 
 /* ---------- piezas del armazón ---------- */
 function BottomNav({ tab, onGo, onAdd }: { tab: Tab; onGo: (v: View) => void; onAdd: () => void }) {
-  const item = (v: Exclude<Tab, "otro">, label: string, Icon: React.ComponentType<{ className?: string }>) => (
+  const item = (v: Exclude<Tab, "otro">, label: string, Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>) => (
     <button
       type="button"
       data-tour={`nav-${v}`}
       aria-current={tab === v ? "page" : undefined}
       onClick={() => onGo(v)}
       className={cn(
-        "grid min-h-12 justify-items-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-semibold text-muted-foreground transition-colors",
-        tab === v && "text-primary"
+        "grid h-14 content-center justify-items-center gap-1 rounded-[20px] text-[10.5px] font-medium tracking-tight text-muted-foreground transition-colors",
+        tab === v && "font-bold text-primary"
       )}
     >
-      <Icon className="size-[22px]" />
+      <Icon className="size-[22px]" strokeWidth={tab === v ? 2.4 : 1.9} />
       {label}
     </button>
   )
   return (
     <nav
       aria-label="Secciones"
-      className="pb-safe fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-end border-t bg-card/65 px-2 pt-1.5 backdrop-blur-2xl md:px-[max(0.5rem,calc(50vw-280px))] lg:hidden"
+      className="surface-solid fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md grid-cols-[1fr_1fr_auto_1fr_1fr] items-center rounded-[28px] p-1.5 lg:hidden"
     >
       {item("inicio", "Inicio", HouseIcon)}
       {item("resumen", "Análisis", ChartPieIcon)}
-      <div className="grid justify-items-center">
-        <button
-          type="button"
-          data-tour="nav-add"
-          aria-label="Añadir"
-          onClick={onAdd}
-          className="-mt-7 grid size-15 place-items-center rounded-full bg-hero text-glow shadow-[0_10px_24px_-6px_rgb(13_138_158/0.7)] ring-4 ring-background transition-transform active:scale-95"
-        >
-          <span className="grid size-12 place-items-center rounded-full ring-2 ring-glow/70">
-            <PlusIcon className="size-6" strokeWidth={2.4} />
-          </span>
-        </button>
-      </div>
+      <button
+        type="button"
+        data-tour="nav-add"
+        aria-label="Añadir"
+        onClick={onAdd}
+        className="mx-1.5 grid size-14 place-items-center rounded-[20px] bg-hero text-hero-foreground shadow-[0_12px_20px_-8px_var(--hero),inset_0_2px_1px_rgb(255_255_255/0.35)] transition-transform active:scale-95"
+      >
+        <PlusIcon className="size-7" strokeWidth={2.6} />
+      </button>
       {item("trabajo", "Trabajo", ClockIcon)}
       {item("movimientos", "Movimientos", ListIcon)}
     </nav>
@@ -1344,43 +1342,40 @@ function SideNav({ view, onGo, onAdd }: { view: View; onGo: (v: View) => void; o
       aria-current={view === v ? "page" : undefined}
       onClick={() => onGo(v)}
       className={cn(
-        "flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-        view === v && "bg-hero text-hero-foreground hover:bg-hero hover:text-hero-foreground"
+        "flex h-10 w-full items-center gap-3 rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+        view === v && "bg-secondary font-semibold text-secondary-foreground hover:bg-secondary hover:text-secondary-foreground"
       )}
     >
-      <Icon className={cn("size-[18px]", view === v && "text-glow")} />
+      <Icon className={cn("size-[18px]", view === v && "text-primary")} />
       {label}
     </button>
   )
   return (
     <aside
       aria-label="Secciones"
-      className="fixed inset-y-0 left-0 z-30 hidden w-[260px] flex-col gap-6 overflow-y-auto border-r bg-card/80 px-4 pt-6 pb-5 lg:flex"
+      className="fixed inset-y-0 left-0 z-30 hidden w-[260px] flex-col gap-6 overflow-y-auto bg-card/70 px-4 pt-7 pb-5 lg:flex"
     >
       <div className="px-2">
         <OrbeWordmark />
       </div>
-      <Button data-tour="nav-add" onClick={onAdd} className="h-11 justify-start gap-2.5 rounded-2xl bg-hero px-4 text-[15px] text-hero-foreground hover:bg-hero/90">
-        <span className="grid size-6 place-items-center rounded-full ring-2 ring-glow/70">
-          <PlusIcon className="size-4 text-glow" strokeWidth={2.6} />
-        </span>
-        Añadir
+      <Button data-tour="nav-add" size="lg" onClick={onAdd}>
+        <PlusIcon className="size-5" strokeWidth={2.6} /> Añadir
       </Button>
       <nav className="grid gap-1">{SIDE.map((x) => link(x.v, x.label, x.Icon, x.tour))}</nav>
       <div className="mt-auto grid gap-1 border-t pt-4">
-        {link("mas", "Cuenta y preferencias", SparklesIcon, "nav-mas")}
+        {link("mas", "Tu cuenta", SparklesIcon, "nav-mas")}
         {link("ajustes", "Ajustes y copias", SlidersHorizontalIcon)}
         <button
           type="button"
           onClick={(e) => switchTheme(e.currentTarget)}
-          className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="flex h-10 w-full items-center gap-3 rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           {dark ? <SunIcon className="size-[18px]" /> : <MoonIcon className="size-[18px]" />}
           {dark ? "Modo claro" : "Modo oscuro"}
         </button>
         <a
           href="mailto:soporte.moneycare.orbe@gmail.com"
-          className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="flex h-10 w-full items-center gap-3 rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <LifeBuoyIcon className="size-[18px]" />
           Ayuda
@@ -1392,17 +1387,17 @@ function SideNav({ view, onGo, onAdd }: { view: View; onGo: (v: View) => void; o
 
 function AddSheet({ onClose, onPick }: { onClose: () => void; onPick: (k: "g" | "i" | "shift" | "payslip") => void }) {
   const opts = [
-    { k: "g", label: "Gasto", sub: "Compra, factura, café…", Icon: ArrowUpRightIcon, cls: "bg-out/12 text-out" },
-    { k: "i", label: "Ingreso", sub: "Nómina, bizum, extra…", Icon: ArrowDownLeftIcon, cls: "bg-in/12 text-in" },
-    { k: "shift", label: "Jornada", sub: "Horas trabajadas", Icon: ClockIcon, cls: "bg-primary/12 text-primary" },
-    { k: "payslip", label: "Nómina", sub: `Bruto, ${retenciones().ret} y neto`, Icon: FileTextIcon, cls: "bg-gold/25 text-[#8a5a00] dark:text-gold" },
+    { k: "g", label: "Gasto", sub: "Compra, factura, café…", Icon: ArrowUpRightIcon, cls: "bg-hero text-hero-foreground" },
+    { k: "i", label: "Ingreso", sub: "Nómina, bizum, extra…", Icon: ArrowDownLeftIcon, cls: "bg-pos/14 text-pos" },
+    { k: "shift", label: "Jornada", sub: "Horas trabajadas", Icon: ClockIcon, cls: "bg-gold-soft text-gold-ink" },
+    { k: "payslip", label: "Nómina", sub: `Bruto, ${retenciones().ret} y neto`, Icon: FileTextIcon, cls: "bg-secondary text-primary" },
   ] as const
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-lg">¿Qué quieres apuntar?</DialogTitle>
-          <DialogDescription>Elige y rellena en segundos.</DialogDescription>
+          <DialogTitle>¿Qué quieres apuntar?</DialogTitle>
+          <DialogDescription className="sr-only">Elige una opción</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-2.5">
           {opts.map(({ k, label, sub, Icon, cls }) => (
@@ -1410,9 +1405,9 @@ function AddSheet({ onClose, onPick }: { onClose: () => void; onPick: (k: "g" | 
               key={k}
               type="button"
               onClick={() => onPick(k)}
-              className="grid gap-2.5 rounded-2xl bg-muted/60 p-4 text-left ring-1 ring-foreground/5 transition-transform active:scale-[0.97]"
+              className="grid gap-3 rounded-[22px] bg-muted/70 p-4 text-left transition-transform active:scale-[0.97]"
             >
-              <span className={cn("grid size-11 place-items-center rounded-2xl", cls)}>
+              <span className={cn("grid size-11 place-items-center rounded-full", cls)}>
                 <Icon className="size-5" />
               </span>
               <span>
@@ -1427,21 +1422,26 @@ function AddSheet({ onClose, onPick }: { onClose: () => void; onPick: (k: "g" | 
   )
 }
 
-function MonthBar({ month, setMonth }: { month: string; setMonth: (m: string) => void }) {
+function MonthBar({ month, setMonth, className }: { month: string; setMonth: (m: string) => void; className?: string }) {
+  const cur = CUR()
   return (
-    <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl bg-card p-1.5 ring-1 ring-foreground/8">
-      <Button variant="ghost" size="icon" className="size-10 rounded-xl" aria-label="Mes anterior" onClick={() => setMonth(addMonths(month, -1))}>
+    <div className={cn("surface-solid flex h-11 items-center justify-between gap-1 rounded-full px-1", className)}>
+      <Button variant="ghost" size="icon" className="size-9" aria-label="Mes anterior" onClick={() => setMonth(addMonths(month, -1))}>
         <ChevronLeftIcon />
       </Button>
-      <div className="grid min-w-0 justify-items-center">
-        <span className="font-heading text-base font-semibold tracking-tight first-letter:uppercase">{monthLabel(month)}</span>
-        {month !== CUR() ? (
-          <button type="button" className="text-[11px] font-medium text-primary" onClick={() => setMonth(CUR())}>
-            Volver a este mes
+      <span className="flex min-w-36 items-center justify-center gap-2">
+        <span className="font-semibold tracking-tight first-letter:uppercase">{monthLabel(month)}</span>
+        {month !== cur ? (
+          <button
+            type="button"
+            className="rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground"
+            onClick={() => setMonth(cur)}
+          >
+            Hoy
           </button>
         ) : null}
-      </div>
-      <Button variant="ghost" size="icon" className="size-10 rounded-xl" aria-label="Mes siguiente" onClick={() => setMonth(addMonths(month, 1))}>
+      </span>
+      <Button variant="ghost" size="icon" className="size-9" aria-label="Mes siguiente" onClick={() => setMonth(addMonths(month, 1))}>
         <ChevronRightIcon />
       </Button>
     </div>

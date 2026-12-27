@@ -1,6 +1,6 @@
 /* Orbe: service worker para abrir la app sin conexión.
    Los datos viven en el navegador (localStorage); aquí solo se guarda la app. */
-const CACHE = "orbe-v4"
+const CACHE = "orbe-v5"
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/orbe.svg"]
 
 self.addEventListener("install", (e) => {

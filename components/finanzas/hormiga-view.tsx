@@ -1,13 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { BugIcon } from "lucide-react"
-
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { CatIcon, Chip, OrbitDeco, Eyebrow, Meter, MiniBars, SectionTitle, Stat, WEEKDAYS, WEEKDAY_NAMES } from "@/components/finanzas/kit"
-import { catMap, eur, eur0, fmtPlain, hormigaStats, MINUS, monthLabel, pct, sim, type FinanceData, type Tx } from "@/lib/finance"
+import { CatIcon, Chip, HeroCard, ListRow, Eyebrow, Meter, MiniBars, SectionTitle, Stat, WEEKDAYS, WEEKDAY_NAMES } from "@/components/finanzas/kit"
+import { catMap, eur, eur0, fmtPlain, hormigaStats, MINUS, pct, sim, type FinanceData, type Tx } from "@/lib/finance"
 import { netPerHour } from "@/lib/work"
 
 export function HormigaView({
@@ -33,20 +31,14 @@ export function HormigaView({
   const workHours = perHour ? hs.total / perHour : 0
 
   return (
-    <div className="view-in grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-      <div className="grid min-w-0 gap-4">
-        <section className="bg-hero-gradient relative overflow-hidden rounded-[28px] p-5 text-hero-foreground">
-          <OrbitDeco />
-          <p className="relative flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.16em] text-hero-foreground/70 uppercase">
-            <BugIcon className="size-3.5" /> Gastos hormiga · {monthLabel(month)}
-          </p>
-          <p className="relative mt-1 font-heading text-5xl font-semibold tracking-tight tabular-nums">{eur(hs.total)}</p>
-          <div className="relative mt-3 flex flex-wrap gap-2">
-            <Chip tone="glass">{hs.count} pequeños gastos</Chip>
-            {hs.share != null ? <Chip tone="glass">{pct(hs.share)} de lo que gastas</Chip> : null}
-            {hs.year ? <Chip tone="gold">≈ {eur0(hs.year)} al año</Chip> : null}
+    <div className="view-in grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+      <div className="grid min-w-0 grid-cols-1 gap-4">
+        <HeroCard label={`${hs.count} pequeños gastos`} amount={eur(hs.total)}>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {hs.year ? <Chip tone="gold">Unos {eur0(hs.year)} al año</Chip> : null}
+            {hs.share != null ? <Chip>{pct(hs.share)} de lo que gastas</Chip> : null}
           </div>
-        </section>
+        </HeroCard>
 
         <div className="grid grid-cols-2 gap-3">
           <Stat label="Media al día" value={eur(hs.perDay)} />
@@ -73,7 +65,7 @@ export function HormigaView({
             />
             {hs.total > 0 ? (
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <i className="size-2 rounded-full bg-gold" aria-hidden /> Los {WEEKDAY_NAMES[peak]} son tu punto débil.
+                <i className="size-2 shrink-0 rounded-full bg-hero" aria-hidden /> Los {WEEKDAY_NAMES[peak]} son tu punto débil.
               </p>
             ) : null}
           </CardContent>
@@ -98,10 +90,10 @@ export function HormigaView({
                 inputMode="decimal"
                 value={max}
                 onChange={(e) => setMax(e.target.value)}
-                className="h-10 w-28 font-mono"
+                className="w-28"
               />
               <span className="text-sm text-muted-foreground">{sim()} como máximo</span>
-              <Button type="submit" size="sm" variant="outline" className="ml-auto rounded-full">
+              <Button type="submit" variant="outline" className="ml-auto">
                 Guardar
               </Button>
             </form>
@@ -109,7 +101,7 @@ export function HormigaView({
         </Card>
       </div>
 
-      <div className="grid min-w-0 gap-4">
+      <div className="grid min-w-0 grid-cols-1 gap-4">
         <div>
           <SectionTitle>En qué se van</SectionTitle>
           <Card>
@@ -122,7 +114,7 @@ export function HormigaView({
                         <span className="truncate font-medium">{t.name}</span>
                         <span className="font-heading font-semibold tabular-nums">{eur(t.c)}</span>
                       </div>
-                      <Meter value={t.c / topMax} tone="gold" label={t.name} />
+                      <Meter value={t.c / topMax} label={t.name} />
                       <span className="text-xs text-muted-foreground">
                         {t.n} {t.n === 1 ? "vez" : "veces"} · {eur(t.c / t.n)} de media
                       </span>
@@ -139,27 +131,18 @@ export function HormigaView({
         {hs.txs.length ? (
           <div>
             <SectionTitle>Todos los de este mes</SectionTitle>
-            <Card className="py-1">
+            <Card className="py-1.5">
               <ul className="divide-y">
                 {hs.txs.map((t) => (
                   <li key={t.id}>
-                    <button
-                      type="button"
+                    <ListRow
                       onClick={() => onOpenTx(t)}
-                      className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/50"
-                    >
-                      <CatIcon id={t.cat} className="size-9 rounded-xl" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{t.n || cm[t.cat]?.n}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {t.d.slice(8)}/{t.d.slice(5, 7)} · {cm[t.cat]?.n}
-                        </span>
-                      </span>
-                      <span className="font-heading text-sm font-semibold tabular-nums">
-                        {MINUS}
-                        {eur(t.c)}
-                      </span>
-                    </button>
+                      icon={<CatIcon id={t.cat} />}
+                      title={t.n || cm[t.cat]?.n}
+                      sub={`${t.d.slice(8)}/${t.d.slice(5, 7)} · ${cm[t.cat]?.n}`}
+                      amount={MINUS + eur(t.c)}
+                      className="px-4"
+                    />
                   </li>
                 ))}
               </ul>

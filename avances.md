@@ -15,6 +15,7 @@ Diario del proyecto: qué se hizo cada día, qué entró nuevo en la app y por q
 | 18 nov 2026 | «Mis Finanzas»: primera versión en un solo archivo HTML |
 | 19 nov 2026 | Reconstruida en Next.js con shadcn/ui |
 | 22 nov 2026 | Nace **Orbe**: rediseño, logo, apertura, trabajo y nóminas, gastos hormiga, Orbi, bienvenida, horario por turnos, nube con Supabase, base de datos relacional, correos propios y documentación |
+| 27 dic 2026 | Rediseño completo: claro, minimalista y en índigo; nueva pantalla de entrada |
 
 ### Orbe en cifras (22 nov 2026)
 
@@ -204,6 +205,23 @@ Asistente animado (robot original) con tutorial guiado de 12 pasos en burbujas, 
 - Sin sesión, la app queda detrás de una pantalla completa con Orbi: **Iniciar sesión o crear cuenta** (correo y código, reutiliza `LoginForm` de `account-card.tsx`) o **Continuar sin cuenta** (se recuerda en el dispositivo). Componente `components/finanzas/login-gate.tsx`.
 - Al **cerrar sesión** o borrar la cuenta se vuelve siempre a esta pantalla. Sin cuenta, en «Cuenta y nube» hay «Salir a la pantalla de inicio».
 - El formulario de bienvenida y el tutorial esperan a que se cierre la pantalla de entrada; el paso de la cuenta ya no se repite en la bienvenida.
+
+---
+
+## 27 de diciembre de 2026 · Rediseño completo
+
+### Aspecto nuevo: sencillo y minimalista
+
+- Toda la app cambia de cara a partir de una referencia del usuario: fondo perla claro y quieto, tarjetas blancas muy redondeadas, un solo color de acento (índigo) y la cifra importante bien grande. Modo oscuro incluido. Se van el shader, el cristal y la paleta turquesa.
+- **Inicio** más corto: saldo con la semana desplegable (flecha bajo la tarjeta), cuatro botones grandes, trabajo, **Próximos pagos** con cuánto falta para cada uno y un botón ✓ para apuntarlo, y los últimos movimientos. Se quita la tarjeta de consejo: los consejos ya los da Orbi.
+- Barra inferior flotante con el «+» en el centro, barra lateral clara en escritorio y Orbi en la cabecera en móvil (antes tapaba cifras).
+- Análisis, Movimientos, Presupuestos, Metas, Trabajo, Nóminas, Ajustes, formularios, tutorial, apertura, `/descargar` e iconos de la app con el mismo estilo. El calendario conserva sus colores (rojo trabajo, verde libre, amarillo cubro).
+- Colores de ingresos (verde) y gastos (índigo) iguales en toda la app y validados para daltonismo.
+
+### Pantalla de entrada como la de IRONLOG
+
+- Mismo diseño en relieve, adaptado a Orbe: logo en su baldosa, «Iniciar sesión o crear cuenta» y «Continuar sin cuenta» y, dentro, correo y código sin contraseñas, con pegar, reenviar y cambiar de correo a un toque. En escritorio, panel con Orbi. Cabe sin desplazarse en móviles pequeños y en horizontal.
+- Pendiente: la imagen de compartir, los correos y los vídeos siguen con la marca turquesa.
 
 ---
 

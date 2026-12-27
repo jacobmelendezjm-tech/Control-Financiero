@@ -5,7 +5,7 @@ import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
 
 import { useThemeSwitch, visibleThemeToggle } from "@/lib/theme-transition"
 
-const THEME_COLOR = { light: "#e9f6f6", dark: "#172123" } as const
+const THEME_COLOR = { light: "#dadaf8", dark: "#211f3f" } as const
 
 function ThemeProvider({
   children,

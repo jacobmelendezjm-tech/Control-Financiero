@@ -131,18 +131,18 @@ export function ShiftDialog({
           <>
             <div className="grid grid-cols-3 gap-2.5">
               <Field label="Entrada" htmlFor="sh-ini">
-                <Input id="sh-ini" type="time" value={ini} onChange={(e) => setIni(e.target.value)} className="h-11 font-mono" />
+                <Input id="sh-ini" type="time" value={ini} onChange={(e) => setIni(e.target.value)} className="h-11 " />
               </Field>
               <Field label="Salida" htmlFor="sh-fin">
-                <Input id="sh-fin" type="time" value={fin} onChange={(e) => setFin(e.target.value)} className="h-11 font-mono" />
+                <Input id="sh-fin" type="time" value={fin} onChange={(e) => setFin(e.target.value)} className="h-11 " />
               </Field>
               <Field label="Pausa (min)" htmlFor="sh-p">
-                <Input id="sh-p" inputMode="numeric" value={pausa} onChange={(e) => setPausa(e.target.value)} className="h-11 font-mono" />
+                <Input id="sh-p" inputMode="numeric" value={pausa} onChange={(e) => setPausa(e.target.value)} className="h-11 " />
               </Field>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/70 px-3 py-2.5 text-sm">
               <span>
-                Trabajas <b className="font-mono">{fmtMin(min)}</b>
+                Trabajas <b>{fmtMin(min)}</b>
                 {others ? <span className="text-muted-foreground"> (+{fmtMin(others)} en otro turno)</span> : null}
               </span>
               {!manual ? (
@@ -278,10 +278,10 @@ export function PayslipDialog({
         </div>
         <div className="grid grid-cols-2 gap-2.5">
           <Field label={`Bruto (${sim()})`} htmlFor="ps-b">
-            <Input id="ps-b" inputMode="decimal" placeholder="1.000" value={bruto} onChange={(e) => setBruto(e.target.value)} className="font-mono" />
+            <Input id="ps-b" inputMode="decimal" placeholder="1.000" value={bruto} onChange={(e) => setBruto(e.target.value)} />
           </Field>
           <Field label={`${retenciones().ret} (%)`} htmlFor="ps-i">
-            <Input id="ps-i" inputMode="decimal" placeholder="2" value={irpfPct} onChange={(e) => setIrpfPct(e.target.value)} className="font-mono" />
+            <Input id="ps-i" inputMode="decimal" placeholder="2" value={irpfPct} onChange={(e) => setIrpfPct(e.target.value)} />
           </Field>
           <Field label={`${retenciones().ss} (${sim()})`} htmlFor="ps-ss">
             <Input
@@ -290,17 +290,17 @@ export function PayslipDialog({
               placeholder={b ? fmtPlain(Math.round(b * SS_RATE)) : "auto"}
               value={ss}
               onChange={(e) => setSs(e.target.value)}
-              className="font-mono"
+
             />
           </Field>
           <Field label={`Otros descuentos (${sim()})`} htmlFor="ps-o">
-            <Input id="ps-o" inputMode="decimal" placeholder="0" value={otros} onChange={(e) => setOtros(e.target.value)} className="font-mono" />
+            <Input id="ps-o" inputMode="decimal" placeholder="0" value={otros} onChange={(e) => setOtros(e.target.value)} />
           </Field>
         </div>
         {b ? (
           <p className="-mt-1 rounded-xl bg-muted/70 px-3 py-2 text-xs text-muted-foreground">
-            {retenciones().retLarga}: <b className="font-mono text-foreground">{eur(irpfC)}</b> · {retenciones().ss}:{" "}
-            <b className="font-mono text-foreground">{eur(ssC)}</b>
+            {retenciones().retLarga}: <b className="text-foreground">{eur(irpfC)}</b> · {retenciones().ss}:{" "}
+            <b className="text-foreground">{eur(ssC)}</b>
             {ss.trim() ? "" : " (estimada al 6,48 %)"}
           </p>
         ) : null}
@@ -314,11 +314,11 @@ export function PayslipDialog({
               setNetoTouched(true)
               setNeto(e.target.value)
             }}
-            className="h-14 font-mono text-2xl font-semibold md:text-2xl"
+            className="h-16 text-3xl font-bold tracking-tight md:text-3xl"
           />
         </Field>
         <Field label={`Horas extra pagadas en esta nómina (${sim()})`} htmlFor="ps-x">
-          <Input id="ps-x" inputMode="decimal" placeholder="0" value={extras} onChange={(e) => setExtras(e.target.value)} className="font-mono" />
+          <Input id="ps-x" inputMode="decimal" placeholder="0" value={extras} onChange={(e) => setExtras(e.target.value)} />
         </Field>
         {suggestExtras.min ? (
           <p className="-mt-2 text-xs text-muted-foreground">
@@ -448,7 +448,7 @@ export function WorkCfgDialog({
               onClick={() => setModo(v)}
               className={cn(
                 "h-10 rounded-xl text-sm font-semibold text-muted-foreground transition-all",
-                modo === v && "bg-card text-foreground shadow-sm ring-1 ring-foreground/10"
+                modo === v && "bg-card text-foreground shadow-sm ring-1 ring-border"
               )}
             >
               {l}
@@ -463,7 +463,7 @@ export function WorkCfgDialog({
               {turnos.map((t, i) => {
                 const ok = toMin(t.ini) != null && toMin(t.fin) != null
                 return (
-                  <div key={i} className="grid gap-2 rounded-2xl p-2.5 ring-1 ring-foreground/10">
+                  <div key={i} className="grid gap-2 rounded-2xl p-2.5 ring-1 ring-border">
                     <div className="flex items-center gap-2">
                       <Input
                         aria-label="Nombre del turno"

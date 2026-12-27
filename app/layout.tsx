@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Geist_Mono, Instrument_Serif, Inter, Sora } from "next/font/google"
+import { Instrument_Serif, Inter } from "next/font/google"
 
 import "./globals.css"
 import { KeyboardAware } from "@/components/keyboard-aware"
@@ -9,9 +9,7 @@ import { COPYRIGHT, OG_IMAGE, TITULAR, WEB } from "@/lib/legal"
 import { cn } from "@/lib/utils"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
-const sora = Sora({ subsets: ["latin"], variable: "--font-display" })
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic", "normal"], variable: "--font-serif" })
-const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" })
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-serif" })
 
 const DESCRIPCION = "Gastos, ahorro, nóminas y horas extra en tu móvil, con Orbi como asistente. Gratis y sin anuncios."
 
@@ -50,8 +48,8 @@ export const viewport: Viewport = {
   // Android: con el teclado abierto la página encoge en vez de quedar tapada.
   interactiveWidget: "resizes-content",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e9f6f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#172123" },
+    { media: "(prefers-color-scheme: light)", color: "#dadaf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#211f3f" },
   ],
 }
 
@@ -64,7 +62,7 @@ export default function RootLayout({
     <html
       lang="es"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, inter.variable, sora.variable, serif.variable, "font-sans")}
+      className={cn("antialiased", inter.variable, serif.variable, "font-sans")}
     >
       <body>
         <ThemeProvider>

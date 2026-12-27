@@ -22,7 +22,7 @@ export interface DayResult {
 const ESTADOS: { v: DayEstado; l: string; on: string; dot: string }[] = [
   { v: "libre", l: "Libre", on: "bg-good text-white ring-good", dot: "bg-good" },
   { v: "trabajo", l: "Trabajo", on: "bg-bad text-white ring-bad", dot: "bg-bad" },
-  { v: "cubre", l: "Cubro a alguien", on: "bg-gold text-[#1f2b2d] ring-gold", dot: "bg-gold" },
+  { v: "cubre", l: "Cubro a alguien", on: "bg-gold text-black ring-gold", dot: "bg-gold" },
 ]
 
 /** Un día del calendario: libre / trabajo / cubro, horario a un toque y nota. */
@@ -89,7 +89,7 @@ export function DayDialog({
               aria-checked={estado === e.v}
               onClick={() => setEstado(e.v)}
               className={cn(
-                "flex min-h-12 items-center justify-center gap-1.5 rounded-2xl px-2 text-sm font-semibold ring-1 ring-foreground/10 transition-colors",
+                "flex min-h-12 items-center justify-center gap-1.5 rounded-2xl px-2 text-sm font-semibold ring-1 ring-border transition-colors",
                 estado === e.v ? e.on : "hover:bg-muted/60"
               )}
             >
@@ -113,7 +113,7 @@ export function DayDialog({
                       setCustom(false)
                     }}
                     className={cn(
-                      "rounded-full px-3.5 py-2 text-sm font-medium tabular-nums ring-1 ring-foreground/10",
+                      "rounded-full px-3.5 py-2 text-sm font-medium tabular-nums ring-1 ring-border",
                       sel && "bg-primary text-primary-foreground ring-primary"
                     )}
                   >

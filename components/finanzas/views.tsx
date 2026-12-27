@@ -1,16 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, MinusIcon, TriangleAlertIcon } from "lucide-react"
+import { ArrowDownLeftIcon, ArrowUpRightIcon, CheckIcon, MinusIcon, PiggyBankIcon, PlusIcon, SearchIcon, Trash2Icon, TriangleAlertIcon, WalletIcon } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Progress } from "@/components/ui/progress"
+import { Switch } from "@/components/ui/switch"
 import { NativeSelect } from "@/components/finanzas/dialogs"
+import { CatIcon, Chip, HeroCard, ListRow, Meter, Segmented, Stat } from "@/components/finanzas/kit"
 import { MonedaPicker } from "@/components/finanzas/moneda-picker"
 import {
   addMonths,
@@ -63,7 +62,7 @@ const STATE_BAR: Record<BudgetState, string> = {
 function Bar({ value, marker, state, className }: { value: number; marker?: number; state?: BudgetState | "out"; className?: string }) {
   const fill = state === "out" || !state ? "bg-out" : STATE_BAR[state]
   return (
-    <div className={cn("relative my-1.5 h-2.5 rounded-full bg-muted", className)}>
+    <div className={cn("relative my-2 h-2 rounded-full bg-muted", className)}>
       <i
         className={cn("absolute inset-y-0 left-0 min-w-1 rounded-full", fill)}
         style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }}
@@ -86,7 +85,7 @@ export function StateChip({ state, label }: { state: BudgetState; label?: string
     <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
       <span
         className={cn(
-          "grid size-4 place-items-center rounded-full text-white",
+          "grid size-4 place-items-center rounded-full text-white dark:text-black",
           state === "ok" && "bg-good",
           state === "warn" && "bg-warn text-black",
           state === "bad" && "bg-bad",
@@ -112,39 +111,29 @@ function Empty({ title, text, children }: { title: string; text: string; childre
 }
 
 function TxRow({ t, cm, onOpen }: { t: Tx; cm: Record<string, Category>; onOpen: (t: Tx) => void }) {
-  const c = cm[t.cat]
+  const cat = cm[t.cat]?.n || "Sin categoría"
   return (
-    <li className="border-t first:border-t-0">
-      <button
-        type="button"
+    <li>
+      <ListRow
         onClick={() => onOpen(t)}
-        className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/60"
-      >
-        <span className="grid min-w-0 flex-1">
-          <span className="font-medium leading-snug">{c ? c.n : "Sin categoría"}</span>
-          {t.n ? <span className="truncate text-sm text-muted-foreground">{t.n}</span> : null}
-        </span>
-        {t.rec ? (
-          <Badge variant="outline" className="font-heading tabular-nums text-[10px] uppercase tracking-wider">
-            Fijo
-          </Badge>
-        ) : null}
-        <span className={cn("font-heading tabular-nums font-semibold whitespace-nowrap", t.t === "i" && "text-pos")}>
-          {t.t === "i" ? "+" : MINUS}
-          {eur(t.c)}
-        </span>
-      </button>
+        icon={<CatIcon id={t.cat} income={t.t === "i"} />}
+        title={t.n || cat}
+        sub={[t.n ? cat : "", t.rec ? "Fijo" : ""].filter(Boolean).join(" · ") || undefined}
+        amount={(t.t === "i" ? "+" : MINUS) + eur(t.c)}
+        amountClass={t.t === "i" ? "text-pos" : undefined}
+        className="px-4"
+      />
     </li>
   )
 }
 
 function DemoBanner({ onStart }: { onStart: () => void }) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-3 rounded-full bg-card/80 py-1.5 pr-1.5 pl-4 text-sm ring-1 ring-foreground/10 backdrop-blur-xl lg:backdrop-blur-none">
+    <div className="mb-4 flex items-center justify-between gap-3 surface rounded-full py-1.5 pr-1.5 pl-4 text-sm">
       <span className="flex items-center gap-2 font-medium">
-        <i aria-hidden className="size-2 animate-pulse rounded-full bg-gold" /> Datos de ejemplo
+        <i aria-hidden className="size-2 rounded-full bg-gold" /> Datos de ejemplo
       </span>
-      <Button size="sm" className="rounded-full" onClick={onStart}>
+      <Button size="sm" onClick={onStart}>
         Empezar
       </Button>
     </div>
@@ -156,7 +145,7 @@ export function Banners({ demo, memory, onStart }: { demo: boolean; memory: bool
     <>
       {demo ? <DemoBanner onStart={onStart} /> : null}
       {memory ? (
-        <div className="mb-4 rounded-xl border border-warn/50 bg-warn/15 px-4 py-3 text-sm">
+        <div className="mb-4 rounded-[22px] bg-gold-soft text-gold-ink px-4 py-3 text-sm">
           Este navegador no deja guardar datos: si cierras la página se perderán. Descarga una copia en Ajustes antes de
           salir.
         </div>
@@ -205,44 +194,28 @@ export function ResumenView({
   const cats = byCategory(txs, "g")
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <div className="grid min-w-0 content-start gap-4">
-        {/* Ticket del mes */}
-        <Card className="relative overflow-visible font-mono shadow-md" aria-label={`Resumen de ${monthLabel(month)}`}>
-          <CardContent className="pb-2">
-            <div className="flex justify-between border-b border-dashed pb-3 text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
-              <span>Ticket del mes</span>
-              <span>{demo ? "Ejemplo" : month.split("-").reverse().join("/")}</span>
-            </div>
-            <p className="mt-4 mb-1 font-sans text-sm text-muted-foreground">
-              {!txs.length ? "Aún no hay nada apuntado este mes" : neg ? "Este mes vas en negativo" : "Te queda este mes"}
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <div className="grid min-w-0 grid-cols-1 content-start gap-4">
+        <HeroCard
+          aria-label={`Resumen de ${monthLabel(month)}`}
+          label={!txs.length ? "Aún no hay nada apuntado" : neg ? "Este mes vas en negativo" : "Te queda este mes"}
+          amount={eurS(st.bal)}
+          action={demo ? <Chip>Ejemplo</Chip> : null}
+        >
+          {proj ? (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Gastas unos <b className="text-foreground tabular-nums">{eur(proj.avg)}</b> al día. A este ritmo cerrarás el mes con{" "}
+              <b className="text-foreground tabular-nums">{eur0(proj.total)}</b> de gastos.
             </p>
-            <p
-              className={cn(
-                "mb-4 font-heading text-[clamp(2.5rem,11vw,3.5rem)] leading-none font-extrabold tracking-tight tabular-nums [overflow-wrap:anywhere]",
-                neg && "text-destructive"
-              )}
-            >
-              {eurS(st.bal)}
-            </p>
-            <dl className="grid gap-1.5 text-sm">
-              <Row k="Ingresos" v={eur(st.inc)} />
-              <Row k="Gastos" v={(st.exp ? MINUS : "") + eur(st.exp)} />
-              <div className="my-1 border-t border-dashed" role="presentation" />
-              <Row k="Ahorras" v={pct(st.rate)} />
-              <Row k="Saldo acumulado" v={eurM(total)} />
-            </dl>
-            {proj ? (
-              <p className="mt-4 font-sans text-sm text-muted-foreground">
-                Gasto variable medio: <b className="font-heading tabular-nums text-foreground">{eur(proj.avg)}</b> al día. A este ritmo,
-                cerrarás el mes con unos <b className="font-heading tabular-nums text-foreground">{eur0(proj.total)}</b> de gastos.
-              </p>
-            ) : null}
-            <p className="mt-5 text-center text-[11px] tracking-[0.2em] text-muted-foreground uppercase">
-              {txs.length} {txs.length === 1 ? "movimiento" : "movimientos"} · gracias por apuntar
-            </p>
-          </CardContent>
-        </Card>
+          ) : null}
+        </HeroCard>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <Stat icon={ArrowDownLeftIcon} label="Ingresos" value={eur(st.inc)} />
+          <Stat icon={ArrowUpRightIcon} label="Gastos" value={eur(st.exp)} />
+          <Stat icon={PiggyBankIcon} label="Ahorras" value={pct(st.rate)} sub="de lo que entra" />
+          <Stat icon={WalletIcon} label="Saldo total" value={eurM(total)} />
+        </div>
 
         {pend.length ? (
           <Card>
@@ -332,7 +305,7 @@ export function ResumenView({
         </Card>
       </div>
 
-      <div className="grid min-w-0 content-start gap-4">
+      <div className="grid min-w-0 grid-cols-1 content-start gap-4">
         <Card>
           <CardHeader>
             <CardTitle>¿En qué se va el dinero?</CardTitle>
@@ -371,18 +344,18 @@ export function ResumenView({
         </Card>
 
         <Card className="gap-0 pb-0">
-          <CardHeader className="pb-3">
+          <CardHeader className="pb-1.5">
             <CardTitle>Últimos movimientos</CardTitle>
             {txs.length > 5 ? (
               <CardAction>
-                <Button variant="link" size="sm" onClick={onSeeAll}>
+                <Button size="sm" variant="secondary" onClick={onSeeAll}>
                   Ver todos
                 </Button>
               </CardAction>
             ) : null}
           </CardHeader>
           {txs.length ? (
-            <ul className="border-t">
+            <ul className="pb-1.5">
               {txs.slice(0, 5).map((t) => (
                 <TxRow key={t.id} t={t} cm={cm} onOpen={onOpenTx} />
               ))}
@@ -394,15 +367,6 @@ export function ResumenView({
           )}
         </Card>
       </div>
-    </div>
-  )
-}
-
-function Row({ k, v }: { k: string; v: string }) {
-  return (
-    <div className="flex justify-between gap-3">
-      <dt className="text-muted-foreground">{k}</dt>
-      <dd className="text-right font-medium tabular-nums">{v}</dd>
     </div>
   )
 }
@@ -553,7 +517,7 @@ function SixMonthChart({ data, month, onMonth }: { data: FinanceData; month: str
         {hs ? (
           <div
             aria-hidden
-            className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg bg-foreground px-2.5 py-2 font-heading tabular-nums text-xs leading-relaxed whitespace-nowrap text-background"
+            className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-2xl bg-foreground px-3 py-2.5 font-heading tabular-nums text-xs leading-relaxed whitespace-nowrap text-background"
             style={{ left: Math.min(Math.max(pl + gw * hi + gw / 2, 90), W - 90) }}
           >
             <strong>{cap(monthLabel(hs.m))}</strong>
@@ -644,71 +608,52 @@ export function MovView({
   return (
     <>
       <ViewTitle>Movimientos</ViewTitle>
-      <div className="mb-3 grid gap-2.5 md:grid-cols-[minmax(0,1fr)_auto_auto_auto] md:items-center">
-        <Input
-          type="search"
-          placeholder="Buscar por nota, categoría o importe"
-          aria-label="Buscar movimientos"
-          value={f.q}
-          onChange={(e) => setFilters({ ...f, q: e.target.value })}
-          className="h-10"
-        />
-        <div role="group" aria-label="Tipo de movimiento" className="inline-flex w-fit gap-1 rounded-lg bg-muted p-1">
-          {(
-            [
-              ["all", "Todos"],
-              ["g", "Gastos"],
-              ["i", "Ingresos"],
-            ] as const
-          ).map(([v, l]) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={f.t === v}
-              onClick={() => {
-                let cat = f.cat
-                if (cat !== "all" && v !== "all" && cm[cat]?.t !== v) cat = "all"
-                setFilters({ ...f, t: v, cat })
-              }}
-              className={cn(
-                "h-8 rounded-md px-3 text-sm font-medium text-muted-foreground",
-                f.t === v && "bg-background text-foreground shadow-sm"
-              )}
-            >
-              {l}
-            </button>
-          ))}
+      <div className="mb-4 grid gap-2.5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+        <div className="relative">
+          <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            placeholder="Buscar"
+            aria-label="Buscar por nota, categoría o importe"
+            value={f.q}
+            onChange={(e) => setFilters({ ...f, q: e.target.value })}
+            className="surface-solid rounded-full border-transparent pl-10"
+          />
         </div>
-        <NativeSelect
-          aria-label="Categoría"
-          value={f.cat}
-          onChange={(v) => setFilters({ ...f, cat: v })}
-          options={[{ value: "all", label: "Todas las categorías" }, ...catOpts.map((c) => ({ value: c.id, label: c.n }))]}
-          className="h-10 md:w-56"
+        <Segmented
+          label="Tipo de movimiento"
+          value={f.t}
+          onChange={(v) => {
+            let cat = f.cat
+            if (cat !== "all" && v !== "all" && cm[cat]?.t !== v) cat = "all"
+            setFilters({ ...f, t: v, cat })
+          }}
+          options={[
+            ["all", "Todos"],
+            ["g", "Gastos"],
+            ["i", "Ingresos"],
+          ]}
+          className="surface-solid [&_[aria-pressed=true]]:bg-secondary [&_[aria-pressed=true]]:text-secondary-foreground [&_[aria-pressed=true]]:shadow-none"
         />
-        <Label className="flex items-center gap-2 font-normal">
-          <Checkbox checked={f.all} onCheckedChange={(v) => setFilters({ ...f, all: !!v })} />
-          Todos los meses
-        </Label>
+        <div className="flex items-center gap-3 px-1 md:col-span-2">
+          <NativeSelect
+            aria-label="Categoría"
+            value={f.cat}
+            onChange={(v) => setFilters({ ...f, cat: v })}
+            options={[{ value: "all", label: "Todas las categorías" }, ...catOpts.map((c) => ({ value: c.id, label: c.n }))]}
+            className="h-10 min-w-0 flex-1 rounded-full md:max-w-64"
+          />
+          <Label className="flex shrink-0 items-center gap-2 font-medium">
+            Todos los meses
+            <Switch checked={f.all} onCheckedChange={(v) => setFilters({ ...f, all: v })} />
+          </Label>
+        </div>
       </div>
-      <p className="mx-1 mb-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-        <span>
-          <b className="font-heading tabular-nums text-foreground">{list.length}</b> {list.length === 1 ? "movimiento" : "movimientos"}
-        </span>
-        <span>
-          Ingresos <b className="font-heading tabular-nums text-foreground">+{eur(st.inc)}</b>
-        </span>
-        <span>
-          Gastos{" "}
-          <b className="font-heading tabular-nums text-foreground">
-            {MINUS}
-            {eur(st.exp)}
-          </b>
-        </span>
-        <span>
-          Balance <b className="font-heading tabular-nums text-foreground">{eurS(st.bal)}</b>
-        </span>
-      </p>
+      <div className="mb-5 grid grid-cols-3 gap-2.5">
+        <Stat label="Ingresos" value={eur0(st.inc)} />
+        <Stat label="Gastos" value={eur0(st.exp)} />
+        <Stat label="Balance" value={(st.bal < 0 ? MINUS : "") + eur0(Math.abs(st.bal))} />
+      </div>
       {!list.length ? (
         <Card>
           {filtering ? (
@@ -724,19 +669,19 @@ export function MovView({
           )}
         </Card>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           {groups.slice(0, 120).map((g) => {
             const s = monthStats(g.items)
             return (
               <section key={g.d}>
-                <h3 className="mb-2 flex justify-between gap-2 px-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+                <h3 className="mb-2 flex justify-between gap-2 px-1 text-[13px] font-medium text-muted-foreground">
                   <span>
                     {dayLabel(g.d)}
                     {f.all ? " " + g.d.slice(0, 4) : ""}
                   </span>
                   <span className="font-heading tabular-nums tracking-normal normal-case">{eurS(s.bal)}</span>
                 </h3>
-                <ul className="overflow-hidden rounded-xl border bg-card">
+                <ul className="surface overflow-hidden rounded-[26px] py-1.5">
                   {g.items.map((t) => (
                     <TxRow key={t.id} t={t} cm={cm} onOpen={onOpenTx} />
                   ))}
@@ -820,38 +765,33 @@ export function PresView({
   return (
     <>
       <ViewTitle>Presupuesto</ViewTitle>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <Card className="content-start self-start">
-          <CardHeader>
-            <CardTitle>Este mes</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {!withLim.length ? (
-              <p className="text-sm text-muted-foreground">
-                Ponle un límite mensual a las categorías que más se te disparan (por ejemplo, comer fuera). Te avisaré con
-                colores cuando te acerques.
-              </p>
-            ) : (
-              <>
-                <div className="mb-3 grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2.5">
-                  <Kpi k="Presupuestado" v={eur(totLim)} />
-                  <Kpi k="Gastado" v={eur(totSpent)} />
-                  <Kpi k={left >= 0 ? "Te queda" : "Te has pasado"} v={eur(left)} />
-                  {isCur && left > 0 ? <Kpi k="Al día, hasta fin de mes" v={eur(left / daysLeft)} /> : null}
-                </div>
-                <Bar value={totSpent / totLim} state={totState} />
-                <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
-                  <StateChip state={totState} />
-                  <span>{pct(totSpent / totLim)} del total presupuestado</span>
-                </div>
-              </>
-            )}
-            <p className="mt-3 text-xs text-muted-foreground">
-              Los límites son mensuales y se aplican a todos los meses. Solo cuentan los gastos de las categorías con
-              límite.
-            </p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-4">
+          {!withLim.length ? (
+            <Card>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Ponle un límite mensual a las categorías que más se te disparan (por ejemplo, comer fuera). Te aviso con colores
+                  cuando te acerques.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <HeroCard
+              label={left >= 0 ? "Te queda" : "Te has pasado"}
+              amount={eur(left)}
+              action={isCur && left > 0 ? <Chip tone="good">{eur(left / daysLeft)} al día</Chip> : null}
+            >
+              <Bar value={totSpent / totLim} state={totState} className="mt-5" />
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+                <StateChip state={totState} />
+                <span className="tabular-nums">
+                  {eur(totSpent)} de {eur(totLim)}
+                </span>
+              </div>
+            </HeroCard>
+          )}
+        </div>
         <Card>
           <CardHeader>
             <CardTitle>Por categoría</CardTitle>
@@ -876,20 +816,22 @@ export function PresView({
                           disabled={demo}
                           aria-label={`Límite mensual para ${r.cat.n}`}
                           onCommit={(raw) => onBudget(r.cat.id, raw)}
-                          className="h-8 w-20"
+                          className="h-9 w-20"
                         />
                         {sim()}
                       </span>
                     </div>
-                    <Bar value={r.limit ? r.pct || 0 : 0} state={r.state} />
-                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
-                      <StateChip state={r.state} />
-                      {r.limit ? (
-                        <span>
-                          {r.limit - r.spent >= 0 ? "Quedan " + eur(r.limit - r.spent) : "Te has pasado " + eur(r.spent - r.limit)}
-                        </span>
-                      ) : null}
-                    </div>
+                    {r.limit ? (
+                      <>
+                        <Bar value={r.pct || 0} state={r.state} />
+                        <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs text-muted-foreground">
+                          <StateChip state={r.state} />
+                          <span>
+                            {r.limit - r.spent >= 0 ? "Quedan " + eur(r.limit - r.spent) : "Te has pasado " + eur(r.spent - r.limit)}
+                          </span>
+                        </div>
+                      </>
+                    ) : null}
                   </li>
                 )
               })}
@@ -898,15 +840,6 @@ export function PresView({
         </Card>
       </div>
     </>
-  )
-}
-
-function Kpi({ k, v }: { k: string; v: string }) {
-  return (
-    <div className="rounded-lg border bg-muted/40 px-3 py-2.5">
-      <span className="block text-xs text-muted-foreground">{k}</span>
-      <b className="font-heading tabular-nums text-lg font-semibold">{v}</b>
-    </div>
   )
 }
 
@@ -927,10 +860,7 @@ export function MetasView({
     totO = goals.reduce((a, g) => a + g.obj, 0)
   return (
     <>
-      <div className="mt-2 mb-4 flex items-center justify-between gap-3">
-        <h2 className="font-heading text-2xl font-bold tracking-tight">Metas de ahorro</h2>
-        <Button onClick={onNew}>Nueva meta</Button>
-      </div>
+      <h2 className="sr-only">Metas de ahorro</h2>
       {!goals.length ? (
         <Card>
           <Empty
@@ -942,15 +872,20 @@ export function MetasView({
         </Card>
       ) : (
         <>
-          <p className="mx-1 mb-4 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
-            <span>
-              Ahorrado en metas <b className="font-heading tabular-nums text-foreground">{eur(totA)}</b>
-            </span>
-            <span>
-              de <b className="font-heading tabular-nums text-foreground">{eur(totO)}</b>
-            </span>
-          </p>
-          <div className="grid gap-4 md:grid-cols-2">
+          <HeroCard
+            label="Ahorrado en metas"
+            amount={eur(totA)}
+            className="mb-4"
+            action={
+              <Button size="sm" onClick={onNew}>
+                <PlusIcon /> Nueva meta
+              </Button>
+            }
+          >
+            <Meter value={totO ? totA / totO : 0} label="Total ahorrado" className="mt-5" />
+            <p className="mt-2 text-sm text-muted-foreground tabular-nums">de {eur(totO)}</p>
+          </HeroCard>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {goals.map((g) => {
               const p = g.obj ? g.ah / g.obj : 0,
                 falta = Math.max(0, g.obj - g.ah),
@@ -966,7 +901,7 @@ export function MetasView({
                     <p className="font-heading tabular-nums font-semibold">
                       {eur(g.ah)} <span className="font-normal text-muted-foreground">de {eur(g.obj)}</span>
                     </p>
-                    <Progress value={Math.min(100, p * 100)} aria-label={`${pct(p)} conseguido`} className="[&_[data-slot=progress-track]]:h-2.5" />
+                    <Meter value={p} tone={done ? "good" : "primary"} label={`${g.n}: ${pct(p)} conseguido`} />
                     <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
                       {done ? <StateChip state="ok" label="Meta conseguida" /> : <span>Te faltan {eur(falta)}</span>}
                       {!done && g.fecha ? (
@@ -987,7 +922,7 @@ export function MetasView({
                       <Button size="sm" variant="outline" onClick={() => onAport(g, -1)}>
                         Retirar
                       </Button>
-                      <Button size="sm" variant="outline" onClick={() => onEdit(g)}>
+                      <Button size="sm" variant="ghost" onClick={() => onEdit(g)}>
                         Editar
                       </Button>
                     </div>
@@ -1044,7 +979,7 @@ export function AjustesView({
   const s = data.settings,
     cm = catMap(s.cats)
   const catRow = (c: Category) => (
-    <li key={c.id} className="flex flex-wrap items-center gap-2 border-t py-2.5 first:border-t-0">
+    <li key={c.id} className="flex items-center gap-2 py-1.5">
       <CatName c={c} onRename={onRenameCat} />
       {c.t === "g" ? (
         <NativeSelect
@@ -1055,16 +990,21 @@ export function AjustesView({
             { value: "nec", label: "Necesidad" },
             { value: "des", label: "Deseo" },
           ]}
-          className="w-auto"
+          className="h-10 w-32 shrink-0 px-2.5"
         />
       ) : null}
       {c.id === "otros-g" || c.id === "otros-i" ? (
-        <span className="w-[74px] text-center text-xs text-muted-foreground" title="Esta categoría no se puede borrar">
-          Fija
-        </span>
+        <span className="size-10 shrink-0" />
       ) : (
-        <Button size="sm" variant="destructive" onClick={() => onDeleteCat(c)} aria-label={`Eliminar ${c.n}`}>
-          Eliminar
+        <Button
+          size="icon"
+          variant="ghost"
+          className="text-muted-foreground hover:text-destructive"
+          onClick={() => onDeleteCat(c)}
+          aria-label={`Eliminar ${c.n}`}
+          title="Eliminar"
+        >
+          <Trash2Icon />
         </Button>
       )}
     </li>
@@ -1072,8 +1012,8 @@ export function AjustesView({
   return (
     <>
       <ViewTitle>Ajustes</ViewTitle>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="grid min-w-0 content-start gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-4">
           <Card>
             <CardHeader>
               <CardTitle>Moneda</CardTitle>
@@ -1087,7 +1027,7 @@ export function AjustesView({
             <CardHeader>
               <CardTitle>Saldo inicial</CardTitle>
               <CardDescription>
-                Lo que tenías en tu cuenta el día que empezaste a apuntar. Se suma al saldo acumulado del ticket.
+                Lo que tenías en tu cuenta el día que empezaste a apuntar. Se suma a tu saldo total.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex max-w-60 items-center gap-2">
@@ -1096,7 +1036,6 @@ export function AjustesView({
                 aria-label="Saldo inicial"
                 value={fmtPlain(s.saldoInicial || 0)}
                 onCommit={onSaldo}
-                className="h-10"
               />
               <span>{sim()}</span>
             </CardContent>
@@ -1119,8 +1058,8 @@ export function AjustesView({
                 <ul>
                   {s.recs.map((r) => (
                     <li key={r.id} className="flex flex-wrap items-center gap-2 border-t py-2.5 first:border-t-0">
-                      <Label className="flex min-w-0 flex-[1_1_140px] items-center gap-2.5 font-normal">
-                        <Checkbox checked={r.on !== false} onCheckedChange={(v) => onToggleRec(r.id, !!v)} aria-label="Activo" />
+                      <Label className="flex min-w-0 flex-[1_1_140px] items-center gap-3 font-normal">
+                        <Switch checked={r.on !== false} onCheckedChange={(v) => onToggleRec(r.id, v)} aria-label={`${r.n}: activo`} />
                         <span>
                           <b className="font-medium">{r.n}</b>
                           <br />
@@ -1161,7 +1100,7 @@ export function AjustesView({
               <Button size="sm" variant="outline" onClick={onExportJSON}>
                 Descargar copia completa
               </Button>
-              <Label className="relative inline-flex h-7 cursor-pointer items-center overflow-hidden rounded-lg border px-2.5 text-[0.8rem] font-medium hover:bg-muted">
+              <Label className="relative inline-flex h-8 cursor-pointer items-center overflow-hidden rounded-full border px-3 text-[0.8rem] font-medium hover:bg-muted">
                 Importar archivo
                 <input
                   type="file"
@@ -1192,7 +1131,7 @@ export function AjustesView({
             </CardContent>
           </Card>
         </div>
-        <div className="grid min-w-0 content-start gap-4">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-4">
           <Card>
             <CardHeader>
               <CardTitle>Categorías</CardTitle>
@@ -1206,9 +1145,9 @@ export function AjustesView({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <h3 className="mt-1 mb-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">Gastos</h3>
+              <h3 className="mt-1 mb-1 text-[13px] font-medium text-muted-foreground">Gastos</h3>
               <ul>{s.cats.filter((c) => c.t === "g").map(catRow)}</ul>
-              <h3 className="mt-4 mb-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">Ingresos</h3>
+              <h3 className="mt-4 mb-1 text-[13px] font-medium text-muted-foreground">Ingresos</h3>
               <ul>{s.cats.filter((c) => c.t === "i").map(catRow)}</ul>
             </CardContent>
           </Card>
@@ -1247,7 +1186,7 @@ function CatName({ c, onRename }: { c: Category; onRename: (id: string, n: strin
         else if (n !== c.n) onRename(c.id, n)
       }}
       onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-      className="h-8 min-w-0 flex-[1_1_140px]"
+      className="h-10 min-w-0 flex-1"
     />
   )
 }

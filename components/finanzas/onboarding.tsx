@@ -283,7 +283,7 @@ export function Onboarding({
 
   return (
     <div className="fixed inset-x-0 top-[var(--vvt,0px)] z-[80] flex h-[var(--vvh,100dvh)] items-end justify-center transition-[top,height] duration-200 sm:items-center" role="presentation">
-      <div aria-hidden className="absolute inset-0 animate-in bg-[rgb(6_14_16/0.45)] backdrop-blur-[2px] duration-300 fade-in" onClick={onLater} />
+      <div aria-hidden className="absolute inset-0 animate-in bg-[rgb(20_20_40/0.36)] backdrop-blur-[2px] duration-300 fade-in" onClick={onLater} />
       <div
         ref={panelRef}
         role="dialog"
@@ -294,13 +294,13 @@ export function Onboarding({
       >
         {/* Orbi asomando por encima de la hoja */}
         <div className="pointer-events-none absolute -top-[92px] left-5 flex items-end gap-2 [html.kb-open_&]:hidden">
-          <Orbi mood={orbi.mood} className="w-[74px] drop-shadow-[0_10px_18px_rgb(18_178_193/0.45)]" />
-          <span key={step} className="orbi-pop mb-14 rounded-2xl rounded-bl-sm bg-card px-3 py-1.5 text-[13px] font-medium shadow-lg ring-1 ring-glow/35">
+          <Orbi mood={orbi.mood} className="w-[74px]" />
+          <span key={step} className="orbi-pop mb-14 rounded-2xl rounded-bl-sm bg-card px-3 py-1.5 text-[13px] font-medium shadow-lg">
             {orbi.say}
           </span>
         </div>
 
-        <div className="pb-safe max-h-[calc(var(--vvh,100dvh)-110px)] overflow-y-auto overscroll-contain rounded-t-[28px] [html.kb-open_&]:max-h-[calc(var(--vvh,100dvh)-12px)] bg-card px-5 pt-5 shadow-[0_-20px_60px_-20px_rgb(6_14_16/0.5)] ring-1 ring-glow/25 sm:rounded-[28px] sm:pb-5">
+        <div className="pb-safe max-h-[calc(var(--vvh,100dvh)-110px)] overflow-y-auto overscroll-contain rounded-t-[28px] [html.kb-open_&]:max-h-[calc(var(--vvh,100dvh)-12px)] bg-card px-5 pt-5 shadow-[0_-20px_60px_-20px_rgb(20_20_60/0.4)] sm:rounded-[28px] sm:pb-5">
           <div className="mb-4 flex items-center gap-3">
             {qIdx >= 0 ? (
               <div className="flex flex-1 gap-1" aria-label={`Pregunta ${qIdx + 1} de ${questions.length}`}>
@@ -365,7 +365,7 @@ export function Onboarding({
                       aria-checked={data.settings.moneda === m}
                       onClick={() => onMoneda(m)}
                       className={cn(
-                        "grid justify-items-center gap-1 rounded-2xl px-2 py-2.5 text-center ring-1 ring-foreground/10 transition-colors",
+                        "grid justify-items-center gap-1 rounded-2xl px-2 py-2.5 text-center ring-1 ring-border transition-colors",
                         data.settings.moneda === m ? "bg-primary/10 ring-2 ring-primary" : "hover:bg-muted/60"
                       )}
                     >
@@ -396,7 +396,7 @@ export function Onboarding({
                         data-autofocus={k === 0 ? "" : undefined}
                         onClick={() => setIntereses((l) => (on ? l.filter((x) => x !== o.v) : [...l, o.v]))}
                         className={cn(
-                          "flex min-h-14 items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium ring-1 ring-foreground/10 transition-all active:scale-[0.97]",
+                          "flex min-h-14 items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium ring-1 ring-border transition-all active:scale-[0.97]",
                           on ? "bg-primary/10 ring-2 ring-primary" : "hover:bg-muted/60"
                         )}
                       >
@@ -424,7 +424,7 @@ export function Onboarding({
                       data-autofocus={k === 0 ? "" : undefined}
                       onClick={() => setCobro(c.v)}
                       className={cn(
-                        "grid rounded-2xl px-4 py-3 text-left ring-1 ring-foreground/10 transition-colors",
+                        "grid rounded-2xl px-4 py-3 text-left ring-1 ring-border transition-colors",
                         cobro === c.v ? "bg-primary/10 ring-2 ring-primary" : "hover:bg-muted/60"
                       )}
                     >
@@ -509,7 +509,7 @@ export function Onboarding({
                       data-autofocus={k === 0 ? "" : undefined}
                       onClick={() => setObjetivo(o.v)}
                       className={cn(
-                        "rounded-full px-3.5 py-2 text-sm font-medium ring-1 ring-foreground/10 transition-colors",
+                        "rounded-full px-3.5 py-2 text-sm font-medium ring-1 ring-border transition-colors",
                         objetivo === o.v ? "bg-primary text-primary-foreground ring-primary" : "hover:bg-muted/60"
                       )}
                     >
@@ -573,7 +573,7 @@ export function Onboarding({
                         setErr("")
                       }}
                       className={cn(
-                        "flex items-start gap-3 rounded-2xl px-4 py-3 text-left ring-1 ring-foreground/10 transition-colors",
+                        "flex items-start gap-3 rounded-2xl px-4 py-3 text-left ring-1 ring-border transition-colors",
                         modo === v ? "bg-primary/10 ring-2 ring-primary" : "hover:bg-muted/60"
                       )}
                     >
@@ -600,7 +600,7 @@ export function Onboarding({
 
                 {modo === "local" ? (
                   <div role="note" className="flex gap-2.5 rounded-2xl bg-warn/15 px-3.5 py-3 text-sm ring-1 ring-warn/40">
-                    <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-[#8a5a00] dark:text-warn" />
+                    <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-gold-ink" />
                     <span>
                       Tus datos se quedarán <b>solo en este dispositivo</b>. Si borras los datos del navegador o cambias de móvil, se
                       perderán. Cuando quieras, en el menú <b>☰ › Cuenta y nube</b> pones tu correo y se sube todo lo que hayas apuntado.

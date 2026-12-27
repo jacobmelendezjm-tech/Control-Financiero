@@ -68,21 +68,21 @@ export function InstallCard() {
     <div className="mt-8 grid max-w-xl gap-4">
       <div className="flex flex-wrap gap-3">
         {pwa.installed ? (
-          <Link href="/" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#f2b84b] px-6 font-semibold text-[#1f2b2d]">
+          <Link href="/" className="inline-flex h-12 items-center gap-2 rounded-full bg-hero px-6 font-semibold text-hero-foreground glow-primary">
             <CheckIcon className="size-5" /> Ya la tienes · Abrir Orbe
           </Link>
         ) : pwa.canInstall ? (
           <button
             type="button"
             onClick={() => void pwa.install()}
-            className="inline-flex h-12 items-center gap-2 rounded-full bg-[#f2b84b] px-6 font-semibold text-[#1f2b2d] shadow-[0_12px_30px_-8px_rgb(242_184_75/0.6)] transition-transform active:scale-[0.98]"
+            className="inline-flex h-12 items-center gap-2 rounded-full bg-hero px-6 font-semibold text-hero-foreground glow-primary transition-transform active:scale-[0.98]"
           >
             <DownloadIcon className="size-5" /> Instalar Orbe gratis
           </button>
         ) : (
           <Link
             href="/"
-            className="inline-flex h-12 items-center gap-2 rounded-full bg-[#f2b84b] px-6 font-semibold text-[#1f2b2d] shadow-[0_12px_30px_-8px_rgb(242_184_75/0.6)]"
+            className="inline-flex h-12 items-center gap-2 rounded-full bg-hero px-6 font-semibold text-hero-foreground glow-primary"
           >
             Abrir Orbe gratis
           </Link>
@@ -90,7 +90,7 @@ export function InstallCard() {
         <button
           type="button"
           onClick={() => void compartir()}
-          className="inline-flex h-12 items-center gap-2 rounded-full px-5 font-medium text-white ring-1 ring-white/30 transition-colors hover:bg-white/10"
+          className="inline-flex h-12 items-center gap-2 rounded-full bg-card px-5 font-medium ring-1 ring-border transition-colors hover:bg-muted"
         >
           {copiado ? <CheckIcon className="size-5" /> : <Share2Icon className="size-5" />}
           {copiado ? "Enlace copiado" : "Compartir"}
@@ -98,8 +98,8 @@ export function InstallCard() {
       </div>
 
       {pwa.installed ? null : (
-        <div className="rounded-3xl bg-white/[0.06] p-5 ring-1 ring-white/10">
-          <div role="tablist" aria-label="Tu dispositivo" className="mb-4 flex gap-1 rounded-full bg-black/25 p-1">
+        <div className="surface rounded-[26px] p-5">
+          <div role="tablist" aria-label="Tu dispositivo" className="mb-4 flex gap-1 rounded-full bg-muted p-1">
             {(Object.keys(PASOS) as Plataforma[]).map((k) => {
               const Icono = PASOS[k].icono
               return (
@@ -111,7 +111,7 @@ export function InstallCard() {
                   onClick={() => setPlat(k)}
                   className={cn(
                     "flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-sm font-medium transition-colors",
-                    plat === k ? "bg-white text-[#1f2b2d]" : "text-white/75 hover:text-white"
+                    plat === k ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   <Icono className="size-4" /> {PASOS[k].titulo}
@@ -119,17 +119,17 @@ export function InstallCard() {
               )
             })}
           </div>
-          <ol className="grid gap-2.5 text-sm text-white/85">
+          <ol className="grid gap-2.5 text-sm">
             {p.pasos.map((paso, i) => (
               <li key={i} className="flex gap-3">
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#12b2c1]/25 text-xs font-semibold text-[#8ff6ff]">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-primary">
                   {i + 1}
                 </span>
                 <span>{paso}</span>
               </li>
             ))}
           </ol>
-          <p className="mt-4 text-xs text-white/55">No ocupa casi espacio, funciona sin conexión y se actualiza sola.</p>
+          <p className="mt-4 text-xs text-muted-foreground">No ocupa casi espacio, funciona sin conexión y se actualiza sola.</p>
         </div>
       )}
     </div>
